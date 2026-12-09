@@ -6,7 +6,7 @@ project ("geometry-sandbox"
 
 option(GSAND_BUILD_SAMPLES       "Build samples"                          ON)
 option(GSAND_ENABLE_TESTS        "Enable unit tests"                      ON)
-option(GSAND_BUILD_DOCS          "Build docs"                             ON)
+option(GSAND_BUILD_DOCS          "Build docs"                             OFF)
 option(GSAND_USE_CLANG_TIDY      "Enable static analysis with clang-tidy" OFF)
 option(GSAND_ENABLE_BENCHMARKS   "Enable unit benchmarks"                 OFF)
 
