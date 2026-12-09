@@ -13,8 +13,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -85,14 +83,6 @@ class OrthoProjectionViewManager : public BaseManager, public IOrthoProjectionVi
 
 	virtual void switchTo(int cameraId, ViewProjection) override;
 };
-
-namespace di
-{
-inline auto orthoProjectionViewManager() noexcept
-{
-	return boost::di::bind<IOrthoProjectionViewManager>.to<OrthoProjectionViewManager>();
-}
-}  // namespace di
 
 }  // namespace gs
 

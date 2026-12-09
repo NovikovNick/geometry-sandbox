@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 #include <string_view>
 #include <vector>
@@ -44,12 +42,5 @@ class JsonService : public BaseService, public IJsonService
 	virtual void parseCoord2dArrayString(std::string_view input, std::vector<Vec2>& outPoints) const override;
 };
 
-namespace di
-{
-inline auto jsonService() noexcept
-{
-	return boost::di::bind<IJsonService>.to<JsonService>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_JSON_SERVICE_H

@@ -12,7 +12,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 #include "raylib.h"
 
 #include <initializer_list>
@@ -63,13 +63,6 @@ class FrustumDrawService : public BaseService, public IFrustumDrawService
 };
 }  // namespace render
 
-namespace di
-{
-inline auto frustumDrawService() noexcept
-{
-	return boost::di::bind<render::IFrustumDrawService>.to<render::FrustumDrawService>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_RENDER_FRUSTUM_DRAW_SERVICE_H

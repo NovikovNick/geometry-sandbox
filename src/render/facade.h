@@ -10,7 +10,7 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 #include "raylib.h"
 
 #include <functional>
@@ -93,12 +93,5 @@ class Facade : public BaseAppComponent, public IFacade
 };
 }  // namespace render
 
-namespace di
-{
-inline auto renderFacade() noexcept
-{
-	return boost::di::bind<render::IFacade>.to<render::Facade>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_RENDER_FACADE_H

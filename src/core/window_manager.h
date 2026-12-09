@@ -6,7 +6,6 @@
 #ifndef GEOMETRY_SANDBOX_WINDOW_MANAGER_H
 #define GEOMETRY_SANDBOX_WINDOW_MANAGER_H
 
-#include "boost/di.hpp"
 #include "core/base_app_component.h"
 
 #include <functional>
@@ -49,13 +48,6 @@ class WindowManager : public BaseManager, public IWindowManager
 	virtual ~WindowManager() override;
 };
 
-namespace di
-{
-inline auto windowManager() noexcept
-{
-	return boost::di::bind<IWindowManager>.to<WindowManager>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_WINDOW_MANAGER_H

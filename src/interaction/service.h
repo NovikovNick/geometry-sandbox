@@ -10,8 +10,6 @@
 #include "core/ecs.h"
 #include "interaction/ecs_components.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -72,13 +70,6 @@ class InteractionService : public BaseService, public IInteractionService
 	virtual void update() override;
 };
 
-namespace di
-{
-inline auto interactionService() noexcept
-{
-	return boost::di::bind<IInteractionService>.to<InteractionService>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_INTERACTION_SERVICE_H

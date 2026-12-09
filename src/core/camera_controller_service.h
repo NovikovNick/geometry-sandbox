@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/ecs.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -56,13 +54,6 @@ class CameraControllerService : public BaseService, public ICameraControllerServ
 	void updateOrbit(Camera&) const;
 };
 
-namespace di
-{
-inline auto cameraControllerSystem() noexcept
-{
-	return boost::di::bind<ICameraControllerService>.to<CameraControllerService>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// CAMERA_CONTROLLER_SYSTEM_H

@@ -46,8 +46,6 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 /** @brief geometry sandbox */

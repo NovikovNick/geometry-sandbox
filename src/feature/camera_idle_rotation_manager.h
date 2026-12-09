@@ -14,8 +14,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -84,14 +82,6 @@ class CameraIdleRotationAnimationManager : public BaseManager, public ICameraIdl
 
   private:
 };
-
-namespace di
-{
-inline auto cameraIdleRotationManager() noexcept
-{
-	return boost::di::bind<ICameraIdleRotationManager>.to<CameraIdleRotationAnimationManager>();
-}
-}  // namespace di
 
 }  // namespace gs
 

@@ -19,7 +19,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 #include "raylib.h"
 
 #include <memory>
@@ -81,13 +81,6 @@ class ViewportManager : public BaseManager, public IViewportManager
 };
 }  // namespace render
 
-namespace di
-{
-inline auto viewportManager() noexcept
-{
-	return boost::di::bind<render::IViewportManager>.to<render::ViewportManager>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_RENDER_VIEWPORT_MANAGER_H

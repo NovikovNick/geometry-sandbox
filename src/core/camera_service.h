@@ -12,8 +12,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -53,12 +51,5 @@ class CameraService : public BaseService, public ICameraService
 	virtual void lookAt(Camera&, const Vec3& target) const override;
 };
 
-namespace di
-{
-inline auto cameraService() noexcept
-{
-	return boost::di::bind<ICameraService>.to<CameraService>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_CAMERA_SERVICE_H

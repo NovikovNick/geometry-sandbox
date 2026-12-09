@@ -9,7 +9,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 #include <functional>
 #include <memory>
@@ -81,12 +81,5 @@ class UIManager : public BaseManager, public IUIManager
 	void drawControls(const RectSize&, const Vec2& coord);
 };
 
-namespace di
-{
-inline auto uiManager() noexcept
-{
-	return boost::di::bind<IUIManager>.to<UIManager>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_UI_MANAGER_H

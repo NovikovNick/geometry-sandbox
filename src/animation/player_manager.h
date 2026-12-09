@@ -11,7 +11,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 namespace gs
 {
@@ -62,13 +62,6 @@ class PlayerManager : public BaseManager, public IPlayerManager
 };
 }  // namespace animation
 
-namespace di
-{
-inline auto animationPlayerManager() noexcept
-{
-	return boost::di::bind<animation::IPlayerManager>.to<animation::PlayerManager>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_ANIMATION_PLAYER_MANAGER_H

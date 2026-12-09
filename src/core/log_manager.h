@@ -8,7 +8,7 @@
 
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 #include <format>
 #include <iostream>
@@ -69,12 +69,5 @@ class LogManager : public ILogManager
 	virtual void addLog(const std::string& str) override { std::cout << str << std::endl; };
 };
 
-namespace di
-{
-inline auto logManager() noexcept
-{
-	return boost::di::bind<ILogManager>.to<LogManager>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_LOG_MANAGER_H

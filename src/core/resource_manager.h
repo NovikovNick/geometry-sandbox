@@ -9,7 +9,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 #include "raylib.h"
 
 #include <filesystem>
@@ -130,13 +130,6 @@ class ResourceManager : public BaseManager, public IResourceManager
 	virtual ~ResourceManager() override;
 };
 
-namespace di
-{
-inline auto resourceManager() noexcept
-{
-	return boost::di::bind<IResourceManager>.to<ResourceManager>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_RESOURCE_MANAGER_H

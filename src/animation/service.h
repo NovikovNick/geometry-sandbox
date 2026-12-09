@@ -15,7 +15,7 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 #include <functional>
 
@@ -102,14 +102,6 @@ class Service : public BaseService, public IService
 	virtual void playAppearUIAnimation() override;
 };
 }  // namespace animation
-
-namespace di
-{
-inline auto animationService() noexcept
-{
-	return boost::di::bind<animation::IService>.to<animation::Service>();
-}
-}  // namespace di
 
 }  // namespace gs
 

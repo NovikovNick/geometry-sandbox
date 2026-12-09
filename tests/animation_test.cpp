@@ -5,6 +5,7 @@
 #include "animation/dsl.h"
 #include "animation/manager.h"
 #include "animation/service.h"
+#include "core/configuration.h"
 #include "core/log_manager.h"
 #include "core/scene_service.h"
 #include "core/settings.h"
@@ -25,13 +26,13 @@ auto& getTestDependencyInjectionContext()
 {
 	static auto ctx = []()
 	{
-		auto injector			= boost::di::make_injector(boost::di::bind<Settings>().in(boost::di::singleton),  //
-												   di::logManager(),
-												   di::animationService(),
-												   di::animationManager(),
+		auto injector			= boost::di::make_injector(bind<Settings>(),  //
+												   bind<ILogManager, LogManager>(),
+												   bind<animation::IService, animation::Service>(),
+												   bind<animation::IManager, animation::Manager>(),
 												   mock::di::uiManager(),
-												   di::uiStateManager(),
-												   di::sceneService());
+												   bind<IUIStateManager, UIStateManager>(),
+												   bind<ISceneService, SceneService>());
 
 		Settings& settings		= injector.create<Settings&>();
 		settings.animationSpeed = 1.0F;

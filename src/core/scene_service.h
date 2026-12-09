@@ -10,8 +10,6 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -73,12 +71,5 @@ class SceneService : public BaseService, public ISceneService
 	virtual void setAABBSize(ecs::Entity, float) override;
 };
 
-namespace di
-{
-inline auto sceneService() noexcept
-{
-	return boost::di::bind<ISceneService>.to<SceneService>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_SCENE_SERVICE_H

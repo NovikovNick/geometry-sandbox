@@ -10,8 +10,6 @@
 #include "core/math.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <array>
 #include <bitset>
 #include <functional>
@@ -88,12 +86,5 @@ class InputManager : public BaseManager, public IInputManager
   private:
 };
 
-namespace di
-{
-inline auto inputManager() noexcept
-{
-	return boost::di::bind<IInputManager>.to<InputManager>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_INPUT_H

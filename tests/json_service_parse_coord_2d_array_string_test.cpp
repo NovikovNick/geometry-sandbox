@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include "core/configuration.h"
 #include "core/json_service.h"
 #include "core/log_manager.h"
 #include "core/settings.h"
@@ -17,9 +18,9 @@ auto& getTestDependencyInjectionContext()
 {
 	static auto ctx = []()
 	{
-		return boost::di::make_injector(boost::di::bind<Settings>().in(boost::di::singleton),  //
-										di::logManager(),
-										di::jsonService());
+		return boost::di::make_injector(bind<Settings>(),  //
+										bind<ILogManager, LogManager>(),
+										bind<IJsonService, JsonService>());
 	}();
 	return ctx;
 };

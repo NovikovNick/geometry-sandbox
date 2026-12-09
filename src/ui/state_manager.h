@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 
 namespace gs
@@ -33,12 +31,5 @@ class UIStateManager : public BaseManager, public IUIStateManager
 	virtual ui::State& getState() override { return state_; };
 };
 
-namespace di
-{
-inline auto uiStateManager() noexcept
-{
-	return boost::di::bind<IUIStateManager>.to<UIStateManager>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_UI_MANAGER_H

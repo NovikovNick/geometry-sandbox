@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <memory>
 #include <string>
 
@@ -52,12 +50,5 @@ class UIService : public BaseService, public IUIService
 	virtual void text(const std::string&, const Color&) override;
 };
 
-namespace di
-{
-inline auto uiService() noexcept
-{
-	return boost::di::bind<IUIService>.to<UIService>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_UI_SERVICE_H

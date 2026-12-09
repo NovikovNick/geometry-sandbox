@@ -10,7 +10,7 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 #include "raylib.h"
 
 #include <memory>
@@ -52,12 +52,5 @@ class MeshInstancedDrawService : public BaseService, public IMeshInstancedDrawSe
 };
 }  // namespace render
 
-namespace di
-{
-inline auto meshInstancedDrawService() noexcept
-{
-	return boost::di::bind<render::IMeshInstancedDrawService>.to<render::MeshInstancedDrawService>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_RENDER_MESH_INSTANCED_DRAW_SERVICE_H

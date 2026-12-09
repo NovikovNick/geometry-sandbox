@@ -14,6 +14,7 @@
 #include "core/camera_service.h"
 #include "core/input_manager.h"
 #include "core/job_manager.h"
+#include "core/json_service.h"
 #include "core/log_manager.h"
 #include "core/math.h"
 #include "core/resource_manager.h"
@@ -45,6 +46,18 @@ constexpr int kGlslVersion = 330;
 #else
 constexpr int kGlslVersion = 100;
 #endif
+
+template <typename Implementation>
+constexpr auto bind()
+{
+	return boost::di::bind<Implementation>.in(boost::di::singleton);
+}
+
+template <typename Interface, typename Impl>
+constexpr auto bind()
+{
+	return boost::di::bind<Interface>.template to<Impl>().in(boost::di::singleton);
+}
 
 inline Settings createDefaultSettings()
 {
@@ -174,37 +187,67 @@ inline Settings createDefaultSettings()
 /** @brief Dependency injection */
 namespace di
 {
+inline auto getCoreContext()
+{
+	return boost::di::make_injector(bind<Settings>(),
+									bind<Application>(),
+									bind<ecs::Registry>(),
+									bind<IInputManager, InputManager>(),
+									bind<IWindowManager, WindowManager>(),
+									bind<IResourceManager, ResourceManager>(),
+									bind<ICameraService, CameraService>(),
+									bind<ICameraControllerService, CameraControllerService>(),
+									bind<ISceneService, SceneService>(),
+									bind<IJobManager, JobManager>(),
+									bind<ILogManager, LogManager>());
+}
+
+inline auto getAnimationContext()
+{
+	return boost::di::make_injector(bind<animation::IManager, animation::Manager>(),
+									bind<animation::IService, animation::Service>(),
+									bind<animation::IPlayerManager, animation::PlayerManager>());
+}
+
+inline auto getUIContext()
+{
+	return boost::di::make_injector(bind<IUIManager, UIManager>(),
+									bind<IUIStateManager, UIStateManager>(),
+									bind<IUIService, UIService>());
+}
+
+inline auto getInteractionContext()
+{
+	return boost::di::make_injector(bind<IInteractionService, InteractionService>(),
+									bind<ITranslateGizmoUpdateService, TranslateGizmoUpdateService>(),
+									bind<ITranslateGizmoRenderService, TranslateGizmoRenderService>());
+}
+
+inline auto getFeatureContext()
+{
+	return boost::di::make_injector(bind<ICameraIdleRotationManager, CameraIdleRotationAnimationManager>(),
+									bind<IOrthoProjectionViewManager, OrthoProjectionViewManager>());
+}
+
+inline auto getRenderContext()
+{
+	return boost::di::make_injector(bind<render::IFacade, render::Facade>(),
+									bind<render::IFrustumDrawService, render::FrustumDrawService>(),
+									bind<render::ILowLevelService, render::LowLevelService>(),
+									bind<render::IMeshInstancedDrawService, render::MeshInstancedDrawService>(),
+									bind<render::IViewportManager, render::ViewportManager>());
+}
+
 inline auto& getContext()
 {
 	static auto ctx = []()
 	{
-		auto injector	   = boost::di::make_injector(boost::di::bind<Settings>().in(boost::di::singleton),
-												  boost::di::bind<Application>().in(boost::di::singleton),
-												  boost::di::bind<ecs::Registry>().in(boost::di::singleton),
-												  inputManager(),
-												  windowManager(),
-												  resourceManager(),
-												  animationManager(),
-												  uiManager(),
-												  uiStateManager(),
-												  uiService(),
-												  cameraControllerSystem(),
-												  interactionService(),
-												  cameraService(),
-												  translateGizmoUpdateService(),
-												  translateGizmoRenderService(),
-												  sceneService(),
-												  animationService(),
-												  animationPlayerManager(),
-												  cameraIdleRotationManager(),
-												  orthoProjectionViewManager(),
-												  renderFacade(),
-												  frustumDrawService(),
-												  lowLevelRenderService(),
-												  meshInstancedDrawService(),
-												  viewportManager(),
-												  jobManager(),
-												  logManager());
+		auto injector	   = boost::di::make_injector(getCoreContext(),
+													  getAnimationContext(),
+													  getUIContext(),
+													  getInteractionContext(),
+													  getFeatureContext(),
+													  getRenderContext());
 
 		Settings& settings = injector.create<Settings&>();
 		settings		   = createDefaultSettings();

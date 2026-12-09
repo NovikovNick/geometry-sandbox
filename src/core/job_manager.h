@@ -9,7 +9,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 #include <functional>
 #include <memory>
@@ -55,12 +55,5 @@ class JobManager : public BaseManager, public IJobManager
 	virtual void schedule(Job&&) override;
 };
 
-namespace di
-{
-inline auto jobManager() noexcept
-{
-	return boost::di::bind<IJobManager>.to<JobManager>();
-}
-}  // namespace di
 }  // namespace gs
 #endif	// GEOMETRY_SANDBOX_JOB_MANAGER_H

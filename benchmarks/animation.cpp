@@ -2,6 +2,7 @@
 
 #include "animation/dsl.h"
 #include "animation/manager.h"
+#include "core/configuration.h"
 #include "core/log_manager.h"
 #include "core/math.h"
 #include "core/scene_service.h"
@@ -17,7 +18,7 @@ namespace gs
 static void BM_animationBuild(benchmark::State& state)
 {
 	// arrange
-	auto ctx			  = boost::di::make_injector(di::animationManager(), di::logManager());
+	auto ctx			  = boost::di::make_injector(bind<animation::IManager, animation::Manager>(), bind<ILogManager, LogManager>());
 	auto& animationManger = ctx.create<animation::IManager&>();
 	scene::Point point{.position = {0.f, 2.f, 0.f}, .color = Color::black(), .radius = 0.1f};
 
@@ -40,7 +41,9 @@ BENCHMARK(BM_animationBuild)->Arg(100)->Arg(1000)->Arg(10000);
 static void BM_animationUpdate(benchmark::State& state)
 {
 	// arrange
-	auto ctx			  = boost::di::make_injector(di::animationManager(), di::sceneService(), di::logManager());
+	auto ctx			  = boost::di::make_injector(bind<animation::IManager, animation::Manager>(),
+										 bind<ISceneService, SceneService>(),
+										 bind<ILogManager, LogManager>());
 	auto& animationManger = ctx.create<animation::IManager&>();
 	auto& registry		  = ctx.create<ecs::Registry&>();
 	auto& scene			  = ctx.create<SceneService&>();
@@ -70,7 +73,9 @@ BENCHMARK(BM_animationUpdate)->Arg(100)->Arg(1000)->Arg(10000);
 static void BM_animationUpdateCustomInterpolator(benchmark::State& state)
 {
 	// arrange
-	auto ctx			  = boost::di::make_injector(di::animationManager(), di::sceneService(), di::logManager());
+	auto ctx			  = boost::di::make_injector(bind<animation::IManager, animation::Manager>(),
+										 bind<ISceneService, SceneService>(),
+										 bind<ILogManager, LogManager>());
 	auto& animationManger = ctx.create<animation::IManager&>();
 	auto& registry		  = ctx.create<ecs::Registry&>();
 	auto& scene			  = ctx.create<SceneService&>();
@@ -103,7 +108,9 @@ BENCHMARK(BM_animationUpdateCustomInterpolator)->Arg(100)->Arg(1000)->Arg(10000)
 static void BM_animationUpdateLongAnimation(benchmark::State& state)
 {
 	// arrange
-	auto ctx			  = boost::di::make_injector(di::animationManager(), di::sceneService(), di::logManager());
+	auto ctx			  = boost::di::make_injector(bind<animation::IManager, animation::Manager>(),
+										 bind<ISceneService, SceneService>(),
+										 bind<ILogManager, LogManager>());
 	auto& animationManger = ctx.create<animation::IManager&>();
 	auto& registry		  = ctx.create<ecs::Registry&>();
 	auto& scene			  = ctx.create<SceneService&>();

@@ -15,8 +15,6 @@
 #include "core/settings.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
-
 #include <functional>
 #include <memory>
 #include <unordered_map>
@@ -89,13 +87,6 @@ class Manager : public BaseManager, public IManager
 
 }  // namespace animation
 
-namespace di
-{
-inline auto animationManager() noexcept
-{
-	return boost::di::bind<animation::IManager>.to<animation::Manager>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_ANIMATION_MANAGER_H

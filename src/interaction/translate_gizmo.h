@@ -9,7 +9,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 namespace gs
 {
@@ -68,18 +68,6 @@ class TranslateGizmoUpdateService : public ITranslateGizmoUpdateService
 	virtual void translate(const Ray&, TranslateGizmo&) const override;
 };
 
-namespace di
-{
-inline auto translateGizmoRenderService() noexcept
-{
-	return boost::di::bind<ITranslateGizmoRenderService>.to<TranslateGizmoRenderService>();
-}
-
-inline auto translateGizmoUpdateService() noexcept
-{
-	return boost::di::bind<ITranslateGizmoUpdateService>.to<TranslateGizmoUpdateService>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_TRANSLATE_GIZMO_H

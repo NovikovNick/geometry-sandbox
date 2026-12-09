@@ -14,7 +14,7 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "boost/di.hpp"
+
 
 #include <initializer_list>
 #include <span>
@@ -103,13 +103,6 @@ class LowLevelService : public BaseService, public ILowLevelService
 };
 }  // namespace render
 
-namespace di
-{
-inline auto lowLevelRenderService() noexcept
-{
-	return boost::di::bind<render::ILowLevelService>.to<render::LowLevelService>();
-}
-}  // namespace di
 }  // namespace gs
 
 #endif	// GEOMETRY_SANDBOX_RENDER_LOW_LEVEL_SERVICE_H
