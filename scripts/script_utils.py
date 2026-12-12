@@ -27,7 +27,7 @@ def run(
 
 
 def emsdk_env() -> dict[str, str]:
-    emsdk_dir = ROOT / "third_party" / "emsdk"
+    emsdk_dir = ROOT / "external" / "emsdk"
     env = os.environ.copy()
 
     if sys.platform == "win32":

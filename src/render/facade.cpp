@@ -95,7 +95,7 @@ void Facade::render()
 		// starts from 1, because 0 is main camera and looks like its demonstration is most often unnecessary
 		for (std::size_t i = 1; i < ui.cameras.size(); ++i)
 		{
-			if (i != ui.activeCameraIndex)
+			if (static_cast<int>(i) != ui.activeCameraIndex)
 			{
 				frustumDrawer_->drawFrustum(i, ui.cameras[i]);
 			}
@@ -187,7 +187,7 @@ void Facade::updateViewports()
 		const Camera& camera = ui.cameras[i];
 		viewportManager_->setupViewport(i);
 		graphic_->setupCamera(camera);
-		if (i == ui.activeCameraIndex)
+		if (static_cast<int>(i) == ui.activeCameraIndex)
 		{
 			if (ui.transformGizmo.active)
 			{

@@ -1,5 +1,5 @@
-[submodule "third_party/emsdk"]
-	path = third_party/emsdk
+[submodule "external/emsdk"]
+	path = external/emsdk
 	url = https://github.com/emscripten-core/emsdk.git
 [submodule "docs/doxygen-awesome-css"]
 	path = docs/doxygen-awesome-css

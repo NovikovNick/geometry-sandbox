@@ -11,7 +11,7 @@ from script_utils import ROOT, emsdk_env, run
 
 
 def emsdk_command(name: str) -> str:
-    emsdk_dir = ROOT / "third_party" / "emsdk"
+    emsdk_dir = ROOT / "external" / "emsdk"
     executable = emsdk_dir / (f"{name}.bat" if sys.platform == "win32" else name)
     if not executable.is_file():
         raise FileNotFoundError(f"Emscripten SDK command not found: {executable}")
