@@ -53,6 +53,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+imgui.ini
 
 # Project documentation
 docs/html/

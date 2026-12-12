@@ -2,7 +2,21 @@ function(configure_web_demo NAME)
     set(APP_NAME "${PROJECT_NAME}-${NAME}")
     set(DEMO_DIR "${PROJECT_SOURCE_DIR}/docs/html/demo")
 
-    # Work around CI builds that do not preload resources into the web build.
+    set_target_properties(${APP_NAME} PROPERTIES SUFFIX ".html")
+
+    target_link_options(${APP_NAME} PRIVATE
+        -O3
+        --preload-file resources
+        -sUSE_GLFW=3
+        -sMIN_WEBGL_VERSION=2 
+        -sMAX_WEBGL_VERSION=2 
+        -sFULL_ES2=1 
+        -sALLOW_MEMORY_GROWTH=1
+        -lembind
+        --shell-file "${PROJECT_SOURCE_DIR}/samples/templates/algorithm/shell.html"
+    )
+
+    # Workaround CI builds that do not preload resources into the web build.
     add_custom_command(
         TARGET ${APP_NAME} PRE_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources ${CMAKE_CURRENT_BINARY_DIR}/resources
@@ -23,43 +37,19 @@ endfunction()
 function(add_sample NAME)
     set(APP_NAME "${PROJECT_NAME}-${NAME}")
 
+    add_executable(${APP_NAME} src/sample.cpp ${ARGN})
+
     if(EMSCRIPTEN)
-        add_executable(
-            ${APP_NAME}
-            src/sample.cpp
-            ${PROJECT_SOURCE_DIR}/samples/templates/sample.h
-            ${PROJECT_SOURCE_DIR}/samples/templates/web_endpoint.cpp
-            ${ARGN}
-        )
 
-        set_target_properties(${APP_NAME} PROPERTIES
-            SUFFIX ".html"
-        )
-
-        target_link_options(${APP_NAME} PRIVATE
-            -O3
-            --preload-file resources
-            -sUSE_GLFW=3
-            -sALLOW_MEMORY_GROWTH=1
-            -lembind
-            --shell-file "${PROJECT_SOURCE_DIR}/samples/templates/algorithm/shell.html"
-        )
+        target_link_libraries(${APP_NAME} PRIVATE ${PROJECT_NAME}-core-web)
 
         configure_web_demo(${NAME})
 
     else()
-        add_executable(
-            ${APP_NAME}
-            src/sample.cpp 
-            ${PROJECT_SOURCE_DIR}/samples/templates/sample.h 
-            ${PROJECT_SOURCE_DIR}/samples/templates/desktop_endpoint.cpp 
-            ${ARGN}
-        )
-    endif()
 
-    target_link_libraries(${APP_NAME} PRIVATE
-        ${PROJECT_NAME}-core
-    )
+        target_link_libraries(${APP_NAME} PRIVATE ${PROJECT_NAME}-core-desktop)
+
+    endif()
 
     target_include_directories(${APP_NAME} PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src

@@ -20,7 +20,6 @@
 #include "core/resource_manager.h"
 #include "core/scene_service.h"
 #include "core/settings.h"
-#include "core/window_manager.h"
 #include "feature/camera_idle_rotation_manager.h"
 #include "feature/ortho_projection_view_manager.h"
 #include "interaction/service.h"
@@ -34,10 +33,14 @@
 #include "ui/service.h"
 #include "ui/state_manager.h"
 
+#ifdef PLATFORM_DESKTOP
+#include "platform/desktop/desktop_window_manager.h"
+#else
+#include "platform/web/web_window_manager.h"
+#endif
+
 #include "IconsFontAwesome7.h"
 #include "boost/di.hpp"
-
-#include <memory>
 
 namespace gs
 {
@@ -193,7 +196,6 @@ inline auto getCoreContext()
 									bind<Application>(),
 									bind<ecs::Registry>(),
 									bind<IInputManager, InputManager>(),
-									bind<IWindowManager, WindowManager>(),
 									bind<IResourceManager, ResourceManager>(),
 									bind<ICameraService, CameraService>(),
 									bind<ICameraControllerService, CameraControllerService>(),
@@ -238,16 +240,28 @@ inline auto getRenderContext()
 									bind<render::IViewportManager, render::ViewportManager>());
 }
 
+inline auto getPlatformContext()
+{
+	return boost::di::make_injector(
+#ifdef PLATFORM_DESKTOP
+		bind<IWindowManager, DesktopWindowManager>()
+#else
+		bind<IWindowManager, WebWindowManager>()
+#endif
+	);
+};
+
 inline auto& getContext()
 {
 	static auto ctx = []()
 	{
-		auto injector	   = boost::di::make_injector(getCoreContext(),
-												  getAnimationContext(),
-												  getUIContext(),
-												  getInteractionContext(),
-												  getFeatureContext(),
-												  getRenderContext());
+		auto injector	   = boost::di::make_injector(getPlatformContext(),
+													  getCoreContext(),
+													  getAnimationContext(),
+													  getUIContext(),
+													  getInteractionContext(),
+													  getFeatureContext(),
+													  getRenderContext());
 
 		Settings& settings = injector.create<Settings&>();
 		settings		   = createDefaultSettings();

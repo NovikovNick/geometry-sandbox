@@ -1,3 +1,4 @@
+# core library
 add_library(${PROJECT_NAME}-core STATIC
     "core/application.cpp"
     
@@ -7,7 +8,6 @@ add_library(${PROJECT_NAME}-core STATIC
     "core/json_service.cpp"
     
     "core/resource_manager.cpp"
-    "core/window_manager.cpp"
     "core/input_manager_raylib.cpp"
     "core/job_manager.cpp"
 
@@ -37,11 +37,10 @@ add_library(${PROJECT_NAME}-core STATIC
     "feature/camera_idle_rotation_manager.cpp"
     "feature/ortho_projection_view_manager.cpp"
  )
-
+target_compile_features(${PROJECT_NAME}-core PUBLIC cxx_std_20)
 target_link_libraries(${PROJECT_NAME}-core
-    PRIVATE
-        rlimgui 
     PUBLIC
+        rlimgui 
         imgui
         raylib
         dependencies::icons
@@ -51,8 +50,6 @@ target_link_libraries(${PROJECT_NAME}-core
         dependencies::easing
         dependencies::json  
 )
-
-target_compile_features(${PROJECT_NAME}-core PUBLIC cxx_std_20)
 
 if(MSVC)         
     target_compile_options(${PROJECT_NAME}-core PUBLIC $<IF:$<CONFIG:Release>,/O2,/Od>)       # optimizations
@@ -77,6 +74,22 @@ add_custom_command(
     TARGET ${PROJECT_NAME}-core PRE_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources $<TARGET_FILE_DIR:${PROJECT_NAME}-core>/resources
 )
+
+
+# desktop library
+add_library(${PROJECT_NAME}-core-desktop STATIC 
+    "platform/desktop/desktop_endpoint.cpp"
+    "platform/desktop/desktop_window_manager.cpp"
+)
+target_link_libraries(${PROJECT_NAME}-core-desktop PUBLIC ${PROJECT_NAME}-core)
+
+
+# web library
+add_library(${PROJECT_NAME}-core-web STATIC 
+    "platform/web/web_endpoint.cpp"
+    "platform/web/web_window_manager.cpp"
+)
+target_link_libraries(${PROJECT_NAME}-core-web PUBLIC ${PROJECT_NAME}-core)
 
 
  

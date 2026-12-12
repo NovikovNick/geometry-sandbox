@@ -3,7 +3,7 @@
  * @brief main entry class
  *
  * @todo [R&D]: ★★★★ NURBS sample
- * @todo [improvement]: ★★★ improve 2D/3D switcher with dolly zoom animation. Meve dolly_zoom_math.h to ortho_projection_view_manager.h
+ * @todo [improvement]: ★★★ improve 2D/3D switcher with dolly zoom animation. Move dolly_zoom_math.h to ortho_projection_view_manager.h
  * @todo [improvement]: ★★★★ UE5-like logger
  * @todo [sample]: ★★★★ Quaternion like https://quaternions.online/
  * @todo [improvement]: ★★★★ Transform (Translate + Rotator + Scale)
@@ -12,10 +12,10 @@
  * @todo [feature]: ★★★★ Rotation gizmo example: https://github.com/CedricGuillemet/ImGuizmo
  *
  * @todo [bugfix]: ★★★ broken html layout on mobile devices (github link)
- * @todo [docs]: ★★★ Cleanup .bat and .sh scripts
+ * @todo [docs]: ★★★ Cleanup python scripts
  * @todo [improvement]: ★★ Update Eigen to 5.0.0 version + display versions on cmake build
+ * @todo [improvement]: ★★ Update Raylib to 6.2.0 version
  * @todo [improvement]: ★★★ Template accessor instead of std::span<std::byte>?
- * @todo [improvement]: ★★★★ Move platform specific code to separate class
  * @todo [docs]: ★★★★ Dark/light theme toggle in docs doesn't work correctly
  * @todo [linter]: ★★★ Check names in clang-tidy (active, hover, constrained...)
  *
