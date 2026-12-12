@@ -14,8 +14,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-
-
 #include <initializer_list>
 #include <span>
 #include <string>

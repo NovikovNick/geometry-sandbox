@@ -22,7 +22,7 @@ TEST(DSLTest, dsl_camera_root_offset_test)
 	// arrange
 	const auto camera = accessor::camera(0);
 
-	PropertyPath<Camera, Camera> path{Target{.entityId=0, .propertyId=0}};
+	PropertyPath<Camera, Camera> path{Target{.entityId = 0, .propertyId = 0}};
 
 	auto p = path / camera::position / vec3::x;
 
@@ -38,7 +38,7 @@ TEST(DSLTest, dsl_camera_root_offset_test)
 TEST(DSLTest, vec3_adapter_test)
 {
 	// arrange
-	scene::Point point{.position=Vec3{1, 2, 3}, .color=Color{.r=4, .g=5, .b=6, .a=7}, .radius=8};
+	scene::Point point{.position = Vec3{1, 2, 3}, .color = Color{.r = 4, .g = 5, .b = 6, .a = 7}, .radius = 8};
 	std::vector<float> seq(FloatSpanAdapter<scene::Point>::channelCount);
 	FloatSpanAdapter<scene::Point>::toFloatSpan(point, std::span{seq});
 

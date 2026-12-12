@@ -41,7 +41,7 @@ class UIService : public BaseService, public IUIService
 			  const std::shared_ptr<ILogManager>& log,
 			  const std::shared_ptr<IResourceManager>& resourceManager,
 			  const std::shared_ptr<ILogManager>& logManager)
-		: BaseService(settings, log), resourceManager_(resourceManager), logManager_(logManager) {};
+		: BaseService(settings, log), resourceManager_(resourceManager), logManager_(logManager){};
 
 	virtual void overlayConsole(const RectSize&, const Vec2& coord) override;
 	virtual void animationPlayer(const ui::AnimationPlayer&) override;

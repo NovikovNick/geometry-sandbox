@@ -19,7 +19,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-
 #include "raylib.h"
 
 #include <memory>
@@ -66,7 +65,7 @@ class ViewportManager : public BaseManager, public IViewportManager
 					const std::shared_ptr<IUIStateManager>& uiStateManager)
 		: BaseManager(settings, log),	  //
 		  windowManager_(windowManager),  //
-		  uiStateManager_(uiStateManager) {};
+		  uiStateManager_(uiStateManager){};
 
 	virtual void init() override;
 	virtual void setupViewport(std::size_t viewportIndex) override;

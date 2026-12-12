@@ -15,8 +15,6 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-
-
 #include <functional>
 
 namespace gs

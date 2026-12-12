@@ -33,6 +33,9 @@ jobs:
         sudo chmod +x /usr/local/bin/doxygen
         doxygen --version
 
+    - name: Install uv
+      uses: astral-sh/setup-uv@v5
+
     - name: Generate Documentation
       run: |
         cmake -B build \
@@ -45,8 +48,7 @@ jobs:
     
     - name: Build samples
       run: |
-        chmod +x scripts/build_web.sh
-        ./scripts/build_web.sh
+        uv run scripts/build_web.py
 
     - name: Deploy Documentation
       uses: JamesIves/github-pages-deploy-action@v4

@@ -10,7 +10,6 @@
 #include "core/ecs.h"
 #include "core/types.h"
 
-
 #include "raylib.h"
 
 #include <memory>

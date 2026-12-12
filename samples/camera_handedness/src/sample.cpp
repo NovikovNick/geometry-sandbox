@@ -1,14 +1,11 @@
 /**
- * @file camera_handedness_sample.cpp
  * @brief Handedness of coordinate systems
  *
  * For now, this is just a camera with a handedness switch. Perhaps I'll expand
  * the example later to demonstrate how the handedness of coordinate systems is
  * related to the rotation direction and vertex order.
- *
- * @author MetalHeart
  */
-#include "camera_handedness_sample.h"
+#include "sample.h"
 
 #include "animation/dsl.h"
 #include "animation/handle.h"
@@ -110,23 +107,23 @@ void setupScene(Parameters& params, Entities& entities)
 	entities.position = sceneService.addModel({.position   = Vec3::Zero(),
 											   .origin	   = Vec3{0.0F, 0.0F, 0.0F},
 											   .scale	   = 1.0F,
-											   .resourceId = resources.loadResourceAsync("models/camera.glb", ResourceType::Mesh)});
+											   .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/camera.glb")});
 
-	entities.target	  = sceneService.addModel({.position   = Vec3::Zero(),
-											   .origin	   = Vec3{0.2F, 0.0F, 0.0F},
-											   .scale	   = 1.0F,
-											   .resourceId = resources.loadResourceAsync("models/little_duck.glb", ResourceType::Mesh)});
+	entities.target = sceneService.addModel({.position	 = Vec3::Zero(),
+											 .origin	 = Vec3{0.2F, 0.0F, 0.0F},
+											 .scale		 = 1.0F,
+											 .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/little_duck.glb")});
 
-	entities.a		  = sceneService.addVector({.color	   = Color::red(),	//
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.b		  = sceneService.addVector({.color	   = Color::green(),  //
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.c		  = sceneService.addVector({.color	   = Color::blue(),	 //
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.origin	  = sceneService.addPoint({.color = Color::white(), .radius = 0.08F});
+	entities.a		= sceneService.addVector({.color	 = Color::red(),  //
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.b		= sceneService.addVector({.color	 = Color::green(),	//
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.c		= sceneService.addVector({.color	 = Color::blue(),  //
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.origin = sceneService.addPoint({.color = Color::white(), .radius = 0.08F});
 	// NOLINTEND(*-magic-numbers)
 }
 

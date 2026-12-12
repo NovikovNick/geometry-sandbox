@@ -33,7 +33,7 @@ Vec3 getAxis(ViewProjection view)
 }
 }  // namespace
 
-void OrthoProjectionViewManager::switchTo(int  /*cameraId*/, ViewProjection  /*view*/)
+void OrthoProjectionViewManager::switchTo(int /*cameraId*/, ViewProjection /*view*/)
 {
 	constexpr float dollyDist = 1000.0F;
 

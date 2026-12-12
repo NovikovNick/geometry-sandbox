@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-
-
 namespace gs
 {
 struct Settings;
@@ -41,7 +39,7 @@ class TranslateGizmoRenderService : public BaseService, public ITranslateGizmoRe
 	TranslateGizmoRenderService(const std::shared_ptr<Settings>& settings,
 								const std::shared_ptr<ILogManager>& log,
 								const std::shared_ptr<render::ILowLevelService>& graphic)
-		: BaseService(settings, log), graphic_(graphic) {};
+		: BaseService(settings, log), graphic_(graphic){};
 
 	virtual void render(const TranslateGizmo&, float scale) override;
 };
@@ -62,7 +60,7 @@ class TranslateGizmoUpdateService : public ITranslateGizmoUpdateService
 	std::shared_ptr<Settings> settings_;
 
   public:
-	TranslateGizmoUpdateService(std::shared_ptr<Settings> settings) : settings_(settings) {};
+	TranslateGizmoUpdateService(std::shared_ptr<Settings> settings) : settings_(settings){};
 	virtual void hover(const Ray&, TranslateGizmo&, float scale) const override;
 	virtual void constrain(const Ray&, TranslateGizmo&) const override;
 	virtual void translate(const Ray&, TranslateGizmo&) const override;

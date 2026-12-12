@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en-us">
+
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Geometry Sandbox</title>
     <meta name="title" content="Geometry Sandbox">
     <meta name="description" content="Yet Another Geometry Sandbox">
-    <meta name="keywords" content="algorithm, visualizer, games, html5, programming, C, C++, library, learn, videogames">
+    <meta name="keywords"
+        content="algorithm, visualizer, games, html5, programming, C, C++, library, learn, videogames">
     <meta name="viewport" content="width=device-width">
 
     <!-- Favicon -->
@@ -48,8 +50,6 @@
         //var progressElement = document.getElementById('progress');
         //var spinnerElement = document.getElementById('spinner');
         var Module = {
-
-            pthread: true, 
             preRun: [],
             postRun: [],
 
@@ -133,63 +133,58 @@
             };
         };
 
-       
+
     </script>
 
     {{{ SCRIPT }}}
 
-<script>
-    const mathDiv = document.getElementById('math-element');
+    <script>
+        const mathDiv = document.getElementById('math-element');
 
-    const MATRIX_FORMULA_TEMPLATE = (m) => `\\(\\mathbf{M}_{model} = \\begin{bmatrix}
+        const MATRIX_FORMULA_TEMPLATE = (m) => `\\(\\mathbf{M}_{model} = \\begin{bmatrix}
             ${m[0]} & ${m[1]} & ${m[2]} & ${m[3]} \\\\
             ${m[4]} & ${m[5]} & ${m[6]} & ${m[7]} \\\\
             ${m[8]} & ${m[9]} & ${m[10]} & ${m[11]} \\\\
             ${m[12]} & ${m[13]} & ${m[14]} & ${m[15]}
             \\end{bmatrix}\\)`;
 
-    let cache = "";
-    let values = new Array(16);
+        let cache = "";
+        let values = new Array(16);
 
-    async function getModel()
-    {
-        try
-        {
-            // receive data from wasm
-            const model = await Module.getModel();
+        async function getModel() {
+            try {
+                // receive data from wasm
+                const model = await Module.getModel();
 
-            // format data
-            for (let i = 0; i < model.data.size(); ++i)
-            {
-                values[i] = Number.parseFloat(model.data.get(i)).toFixed(2);
+                // format data
+                for (let i = 0; i < model.data.size(); ++i) {
+                    values[i] = Number.parseFloat(model.data.get(i)).toFixed(2);
+                }
+
+                // make snapshot for compare 
+                const snapshot = values.join(',');
+                if (cache !== snapshot) {
+                    cache = snapshot;
+
+                    // update html
+                    mathDiv.innerHTML = MATRIX_FORMULA_TEMPLATE(values);
+                    await MathJax.typesetPromise([mathDiv]);
+
+                    // schedule next check earlier
+                    setTimeout(getModel, 100);
+                }
+                else {
+                    // schedule next check later
+                    setTimeout(getModel, 500);
+                }
             }
-
-            // make snapshot for compare 
-            const snapshot = values.join(',');  
-            if (cache !== snapshot)
-            {
-                cache = snapshot;
-
-                // update html
-                mathDiv.innerHTML = MATRIX_FORMULA_TEMPLATE(values);
-                await MathJax.typesetPromise([mathDiv]);
-
-                // schedule next check earlier
-                setTimeout(getModel, 100);
-            }
-            else
-            {
-                // schedule next check later
-                setTimeout(getModel, 500);
+            catch (error) {
+                console.error("Failed to recieve model", error);
             }
         }
-        catch (error)
-        {
-            console.error("Failed to recieve model", error);
-        }
-    }
 
-    window.onWasmReady = getModel;
-</script>
+        window.onWasmReady = getModel;
+    </script>
 </body>
+
 </html>

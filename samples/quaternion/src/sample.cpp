@@ -1,10 +1,5 @@
 /**
- * @file sample.cpp
  * @brief quaternion sample
- *
- * check https://en.wikipedia.org/wiki/Boids
- *
- * @author MetalHeart
  */
 #include "sample.h"
 
@@ -83,9 +78,9 @@ void setupScene(Parameters& params, Entities& entities)
 			const float sinHalfTheta = std::sin(theta / 2);
 
 			const Vec3 vq			 = Vec3{params.quaternion.x() / sinHalfTheta,  //
-									params.quaternion.y() / sinHalfTheta,
-									params.quaternion.z() / sinHalfTheta}
-								.normalized();
+											params.quaternion.y() / sinHalfTheta,
+											params.quaternion.z() / sinHalfTheta}
+										   .normalized();
 
 			log.frameLog("{:8.2f} {:8.2f} {:8.2f} ", vq.x(), vq.y(), vq.z());
 			graphic.drawArrow(Vec3::Zero(), vq, settings.lineThickness, Color::yellow(), settings.gizmoArrowSize);
@@ -217,7 +212,7 @@ void setupUI(Parameters& params, const Entities& entities)
 					const Quat qFromEuler = Eigen::AngleAxisf(yaw, Vec3::UnitX())	   //
 											* Eigen::AngleAxisf(pitch, Vec3::UnitY())  //
 											* Eigen::AngleAxisf(roll, Vec3::UnitZ());
-					params.quaternion = qFromEuler.normalized();
+					params.quaternion	  = qFromEuler.normalized();
 					updateScene(params, entities);
 				};
 			}

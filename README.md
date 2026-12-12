@@ -32,9 +32,9 @@
 
 Check out:
 
-- `.\scripts\build_web.bat` compiles with emscripten
-- `.\scripts\start_server.bat` deploys on localhost:8000
-- `.\scripts\build_windows.bat` compiles with default
+- `uv run scripts/build_web.py` compiles with Emscripten
+- `uv run scripts/start_server.py` deploys on localhost:8000
+- `uv run scripts/build_windows.py` compiles with the default CMake generator
 
 ## 📚 Documentation & Samples
 

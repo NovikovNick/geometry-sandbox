@@ -1,8 +1,7 @@
 /**
- * @file trackball_sample.cpp
  * @brief Interactive virtual trackball rotation sample
  */
-#include "trackball_sample.h"
+#include "sample.h"
 
 #include "core/application.h"
 #include "core/configuration.h"

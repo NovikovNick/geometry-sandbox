@@ -1,10 +1,7 @@
 /**
- * @file sample.cpp
  * @brief simulates the flocking behaviour of birds, and related group motion.
  *
  * check https://en.wikipedia.org/wiki/Boids
- *
- * @author MetalHeart
  */
 #include "sample.h"
 

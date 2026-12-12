@@ -1,4 +1,4 @@
-﻿#include "sample.h"
+#include "sample.h"
 
 #include <exception>
 
@@ -10,7 +10,7 @@ int main()
 		gs::startInfiniteLoop();
 		return 0;
 	}
-	catch (const std::exception& e)
+	catch (const std::exception&)
 	{
 		return 1;
 	}

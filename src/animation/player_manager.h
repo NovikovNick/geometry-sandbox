@@ -11,8 +11,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-
-
 namespace gs
 {
 namespace animation

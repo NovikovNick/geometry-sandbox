@@ -243,11 +243,11 @@ inline auto& getContext()
 	static auto ctx = []()
 	{
 		auto injector	   = boost::di::make_injector(getCoreContext(),
-													  getAnimationContext(),
-													  getUIContext(),
-													  getInteractionContext(),
-													  getFeatureContext(),
-													  getRenderContext());
+												  getAnimationContext(),
+												  getUIContext(),
+												  getInteractionContext(),
+												  getFeatureContext(),
+												  getRenderContext());
 
 		Settings& settings = injector.create<Settings&>();
 		settings		   = createDefaultSettings();

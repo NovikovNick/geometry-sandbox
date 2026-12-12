@@ -6,6 +6,8 @@ add_subdirectory ("trackball")
 
 if(NOT EMSCRIPTEN)
 
+add_subdirectory ("quaternion")
 add_subdirectory ("meshes")
+add_subdirectory ("boids")
 
 endif()

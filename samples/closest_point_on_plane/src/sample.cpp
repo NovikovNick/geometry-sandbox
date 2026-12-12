@@ -1,5 +1,4 @@
 ﻿/**
- * @file closest_point_on_plane.cpp
  * @brief Implementation of finding the closest point on a plane algorithm
  *
  * When dragging, the plane normal always points away from the origin. To
@@ -7,10 +6,8 @@
  *
  * @todo plane has AABB collider, need to add a rotatable box collider.
  * @todo FPS drop cause of large dashed line.
- *
- * @author MetalHeart
  */
-#include "closest_point_on_plane.h"
+#include "sample.h"
 
 #include "animation/manager.h"
 #include "animation/service.h"

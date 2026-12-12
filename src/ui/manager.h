@@ -9,8 +9,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-
-
 #include <functional>
 #include <memory>
 

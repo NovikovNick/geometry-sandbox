@@ -1,10 +1,7 @@
 /**
- * @file sample.cpp
  * @brief curves and splines
  *
  * @todo implement NURBS
- *
- * @author MetalHeart
  */
 #include "sample.h"
 

@@ -14,6 +14,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR})
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR})
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR})
 
+include(cmake/add_sample.cmake)
 include(cmake/fetch-raylib.cmake)
 include(cmake/fetch-rlimgui.cmake)
 include(cmake/fetch-imgui.cmake)

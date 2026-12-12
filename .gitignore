@@ -31,9 +31,32 @@
 *.out
 *.app
 
-build
-.vscode
-.vs
+# Build directories
+build/
+dist/
 
-# project
-docs/html
+# IDE
+.vscode/
+.vs/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Project documentation
+docs/html/
+
+# Coverage
+.coverage
+htmlcov/
