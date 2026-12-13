@@ -1,6 +1,5 @@
 function(configure_web_demo NAME)
     set(APP_NAME "${PROJECT_NAME}-${NAME}")
-    set(DEMO_DIR "${PROJECT_SOURCE_DIR}/docs/html/demo")
 
     set_target_properties(${APP_NAME} PROPERTIES SUFFIX ".html")
 
@@ -22,14 +21,21 @@ function(configure_web_demo NAME)
         COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources ${CMAKE_CURRENT_BINARY_DIR}/resources
     )
 
+    if(NOT DEFINED GSAND_DEMO_DIR OR GSAND_DEMO_DIR STREQUAL "")
+        message(FATAL_ERROR
+            "GSAND_DEMO_DIR is not set. "
+            "Pass it using -DGSAND_DEMO_DIR=/path/to/demo"
+        )
+    endif()
+
     add_custom_command(
         TARGET ${APP_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory ${DEMO_DIR}/${NAME}
-        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/samples/templates/root ${DEMO_DIR}
-        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.js ${DEMO_DIR}/${NAME}/${APP_NAME}.js
-        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.wasm ${DEMO_DIR}/${NAME}/${APP_NAME}.wasm
-        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.data ${DEMO_DIR}/${NAME}/${APP_NAME}.data
-        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.html ${DEMO_DIR}/${NAME}/index.html
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${GSAND_DEMO_DIR}/${NAME}
+        COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/samples/templates/root ${GSAND_DEMO_DIR}
+        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.js ${GSAND_DEMO_DIR}/${NAME}/${APP_NAME}.js
+        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.wasm ${GSAND_DEMO_DIR}/${NAME}/${APP_NAME}.wasm
+        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.data ${GSAND_DEMO_DIR}/${NAME}/${APP_NAME}.data
+        COMMAND ${CMAKE_COMMAND} -E copy ${PROJECT_BINARY_DIR}/${APP_NAME}.html ${GSAND_DEMO_DIR}/${NAME}/index.html
     )
 endfunction()
 

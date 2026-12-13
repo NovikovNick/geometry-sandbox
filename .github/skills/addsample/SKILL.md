@@ -10,8 +10,8 @@ Use this skill when creating a new sample
 ## Repository convention
 
 - Create the sample in `samples/<name>/`.
-- Keep the implementation in `src/sample.h` and `src/sample.cpp`.
-- implement methods from `samples/templates/sample.h` for application entry points.
+- Keep the implementation in `src/sample.cpp`.
+- implement methods from `src/sample.h` for application entry points.
 - Register the sample from `samples/CMakeLists.txt` with `add_subdirectory("<name>").`
 - Use one CMake file at `samples/<name>/CMakeLists.txt`:
 
@@ -29,7 +29,7 @@ add_sample(<name> src/extra.cpp src/extra.h)
 
 The `add_sample` helper provides the desktop entry point and adds `src/sample.cpp` automatically.
 
-Do not add a sample-specific desktop entry point unless the sample has requirements that the template cannot express.
+Do not add a sample-specific desktop entry point.
 
 ## Web build
 

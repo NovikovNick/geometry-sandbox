@@ -29,12 +29,7 @@
         {
             "name": "windows-debug",
             "inherits": "windows",
-            "binaryDir": "${sourceDir}/build/windows/debug"
-        },
-        {
-            "name": "windows-release",
-            "inherits": "windows",
-            "binaryDir": "${sourceDir}/build/windows/release"
+            "binaryDir": "${sourceDir}/build/windows-debug"
         },
         {
             "name": "linux",
@@ -45,17 +40,9 @@
         {
             "name": "linux-debug",
             "inherits": "linux",
-            "binaryDir": "${sourceDir}/build/linux/debug",
+            "binaryDir": "${sourceDir}/build/linux-debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
-            }
-        },
-        {
-            "name": "linux-release",
-            "inherits": "linux",
-            "binaryDir": "${sourceDir}/build/linux/release",
-            "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
             }
         },
         {
@@ -63,22 +50,18 @@
             "hidden": true,
             "inherits": "base",
             "generator": "Ninja",
-            "toolchainFile": "${sourceDir}/external/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
-        },
-        {
-            "name": "wasm-debug",
-            "inherits": "wasm",
-            "binaryDir": "${sourceDir}/build/wasm/debug",
+            "toolchainFile": "${sourceDir}/external/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Debug"
+                "GSAND_DEMO_DIR": "${sourceDir}/docs/html/demo"
             }
         },
         {
             "name": "wasm-release",
             "inherits": "wasm",
-            "binaryDir": "${sourceDir}/build/wasm/release",
+            "binaryDir": "${sourceDir}/build/wasm-release",
             "cacheVariables": {
-                "CMAKE_BUILD_TYPE": "Release"
+                "GSAND_BUILD_DOCS": "ON",
+                "CMAKE_BUILD_TYPE": "MinSizeRel"
             }
         }
     ],
@@ -89,21 +72,8 @@
             "configuration": "Debug"
         },
         {
-            "name": "windows-release",
-            "configurePreset": "windows-release",
-            "configuration": "Release"
-        },
-        {
             "name": "linux-debug",
             "configurePreset": "linux-debug"
-        },
-        {
-            "name": "linux-release",
-            "configurePreset": "linux-release"
-        },
-        {
-            "name": "wasm-debug",
-            "configurePreset": "wasm-debug"
         },
         {
             "name": "wasm-release",

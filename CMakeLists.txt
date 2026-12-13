@@ -58,8 +58,7 @@ if (GSAND_BUILD_DOCS)
             COMMENT "Generating API documentation with Doxygen"
             VERBATIM )
     else()
-        message(WARNING "Doxygen not found - documentation will not be generated")
-        message(WARNING "Install Doxygen: https://www.doxygen.nl/download.html")
+        message(WARNING "Doxygen not found - documentation will not be generated. Install Doxygen: https://www.doxygen.nl/download.html")
     endif()
 endif()
 

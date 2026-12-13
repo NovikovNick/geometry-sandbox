@@ -1,0 +1,183 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+
+import argparse
+import os
+import subprocess
+import sys
+
+from script_utils import ROOT, run
+from emscripten import setup_emscripten, emsdk_env
+from concat import add_concat_arguments, concat
+
+
+def configure(args):
+    if args.preset.startswith("wasm"):
+        setup_emscripten()
+
+    command = [
+        "cmake",
+        "--preset", args.preset,
+    ]
+
+    run(command)
+
+
+def docs(args):
+    command = [
+        "cmake",
+        "--build",
+        "--preset", args.preset,
+        "--target", "docs"
+    ]
+
+    run(command)
+
+
+def server(args):
+    docs_dir = ROOT / "docs" / "html"
+    if not docs_dir.is_dir():
+        raise FileNotFoundError(f"Documentation directory not found: {docs_dir}")
+
+    env = emsdk_env()
+    emrun = "emrun.bat" if sys.platform == "win32" else "emrun"
+    run([emrun, "--port", "8000", str(docs_dir)], cwd=ROOT, env=env)
+
+
+def build(args):
+    command = [
+        "cmake",
+        "--build",
+        "--preset", args.preset,
+        "--parallel", str(os.cpu_count() or 1),
+    ]
+
+    run(command)
+
+
+def test(args):
+    command = [
+        "ctest",
+        "--test-dir", str(ROOT / f"build/{args.preset}"),
+        "--output-on-failure",
+    ]
+
+    run(command)
+
+
+def add_common_arguments(parser):
+    parser.add_argument("--preset", required=True, help="CMake preset from the project's CMakePresets.json file.")
+
+
+STEPS = {
+    "configure": configure,
+    "build": build,
+    "test": test,
+    "docs": docs,
+    "server": server,
+}
+
+DEPENDENCIES = {
+    "configure": [],
+    "build": ["configure"],
+    "test": ["build"],
+    "docs": ["configure"],
+    "server": ["build"],
+}
+
+def execute_step(name, args, executed=None):
+    if executed is None:
+        executed = set()
+
+    if name in executed:
+        return
+
+    for dependency in DEPENDENCIES[name]:
+        execute_step(dependency, args, executed)
+
+    print(f"\n==> {name}")
+    STEPS[name](args)
+
+    executed.add(name)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Project build automation.",
+        epilog=(
+            "Examples:\n"
+            "  %(prog)s configure --preset linux-debug\n"
+            "  %(prog)s build --preset linux-debug\n"
+            "  %(prog)s test --preset linux-debug\n"
+            "  %(prog)s docs\n"
+            "  %(prog)s server\n"
+            "  %(prog)s concat ."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True,
+    )
+
+    # Configure
+    p = subparsers.add_parser("configure", 
+                                help="Configure the project using a CMake preset.",
+                                description=("For WASM presets, Emscripten SDK is initialized automatically."))
+    add_common_arguments(p)
+    p.set_defaults(func=lambda args: execute_step("configure", args))
+
+    # Build
+    p = subparsers.add_parser("build", 
+                                help="Build the project using a CMake preset.",
+                                description=("For WASM presets, Emscripten SDK is initialized automatically."))
+    add_common_arguments(p)
+    p.set_defaults(func=lambda args: execute_step("build", args))
+
+    # Test
+    p = subparsers.add_parser("test", 
+                                help="Run tests for the project.",
+                                description=("For WASM presets, Emscripten SDK is initialized automatically."))
+    add_common_arguments(p)
+    p.set_defaults(func=lambda args: execute_step("test", args))
+
+    # Server
+    p = subparsers.add_parser("server", 
+                                help="Start the development server.",
+                                description=("Build the wasm-release preset and start the development server."))
+    p.set_defaults(preset="wasm-release",
+                   func=lambda args: execute_step("server", args))
+
+    # Docs
+    p = subparsers.add_parser("docs", 
+                                help="Generate documentation for the project.",
+                                description=("Build documentation using the wasm-release preset."))
+    p.set_defaults(preset="wasm-release",
+                   func=lambda args: execute_step("docs", args))
+
+    # Concat
+    p = subparsers.add_parser(
+        "concat",
+        help="Collect project structure and source files.",
+        description="Collect project structure and source files into one text file.",
+    )
+    add_concat_arguments(p)
+    p.set_defaults(func=concat)
+
+    args = parser.parse_args()
+
+    try:
+        args.func(args)
+    except subprocess.CalledProcessError as error:
+        print(
+            f"\nBuild failed (exit code {error.returncode})",
+            file=sys.stderr,
+        )
+        sys.exit(error.returncode)
+
+
+if __name__ == "__main__":
+    main()

@@ -9,8 +9,9 @@ Every task involving C or C++ code MUST end with the following steps, in this ex
    Apply formatting to every modified C/C++ source and header file.
 
 2. **Verify the build:**
+   Choose `preset` by platform: linux-debug or windows-debug
    ```bash
-   cmake --build build --parallel
+  uv run ./scripts/build.py build --preset <preset>
    ```
    The build MUST complete successfully.
 

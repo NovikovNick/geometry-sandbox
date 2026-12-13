@@ -29,12 +29,11 @@
 - **Quality Assurance:** **Unit Tests**, **Linter / Static analyzer**, **Sanitizers**, **Doxygen** documentation, and **Performance Benchmarks**.
 
 ## Getting Started
+- `uv run ./scripts/cli.py server` deploys on localhost:8000
+- `uv run ./scripts/cli.py build --preset linux-debug` compiles with the default CMake generator
+- `uv run ./scripts/cli.py concat . -o /tmp/geometry-sandbox.txt` collects the project sources into one text file
 
-Check out:
-
-- `uv run scripts/build_web.py` compiles with Emscripten
-- `uv run scripts/start_server.py` deploys on localhost:8000
-- `uv run scripts/build_windows.py` compiles with the default CMake generator
+Check preset in `CMakePresets.json`
 
 ## 📚 Documentation & Samples
 

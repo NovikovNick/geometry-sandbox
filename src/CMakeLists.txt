@@ -76,20 +76,21 @@ add_custom_command(
 )
 
 
-# desktop library
-add_library(${PROJECT_NAME}-core-desktop STATIC 
-    "platform/desktop/desktop_endpoint.cpp"
-    "platform/desktop/desktop_window_manager.cpp"
-)
-target_link_libraries(${PROJECT_NAME}-core-desktop PUBLIC ${PROJECT_NAME}-core)
-
-
-# web library
-add_library(${PROJECT_NAME}-core-web STATIC 
-    "platform/web/web_endpoint.cpp"
-    "platform/web/web_window_manager.cpp"
-)
-target_link_libraries(${PROJECT_NAME}-core-web PUBLIC ${PROJECT_NAME}-core)
+if(EMSCRIPTEN)
+    # web library
+    add_library(${PROJECT_NAME}-core-web STATIC
+        "platform/web/web_endpoint.cpp"
+        "platform/web/web_window_manager.cpp"
+    )
+    target_link_libraries(${PROJECT_NAME}-core-web PUBLIC ${PROJECT_NAME}-core)
+else()
+    # desktop library
+    add_library(${PROJECT_NAME}-core-desktop STATIC
+        "platform/desktop/desktop_endpoint.cpp"
+        "platform/desktop/desktop_window_manager.cpp"
+    )
+    target_link_libraries(${PROJECT_NAME}-core-desktop PUBLIC ${PROJECT_NAME}-core)
+endif()
 
 
  
