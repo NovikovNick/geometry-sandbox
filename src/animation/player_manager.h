@@ -26,7 +26,7 @@ class IPlayerManager
 	virtual void setAnimation(const animation::Handle& handle) = 0;
 	virtual animation::Handle getAnimation() const			   = 0;
 	virtual bool hasAnimation() const						   = 0;
-	~IPlayerManager()										   = default;
+	virtual ~IPlayerManager()								   = default;
 };
 
 /** @brief basic IPlayerManager implementation */

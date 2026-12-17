@@ -75,7 +75,7 @@ class IService
 
 	/** @brief  fade-in for UI layout */
 	virtual void playAppearUIAnimation() = 0;
-	~IService()							 = default;
+	virtual ~IService()					 = default;
 };
 
 /** @brief basic IService implementation */

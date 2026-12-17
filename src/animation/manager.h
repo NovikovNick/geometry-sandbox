@@ -42,7 +42,7 @@ class IManager
 	virtual Instance& getAnimationInstance(const Handle&)													  = 0;
 	virtual void updateAndApplyAnimations(Nanoseconds deltaTime)											  = 0;
 	virtual void applyAnimation(const Instance&)															  = 0;
-	~IManager()																								  = default;
+	virtual ~IManager()																						  = default;
 };
 
 /**
