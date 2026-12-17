@@ -15,7 +15,7 @@ struct Settings;
 
 namespace render
 {
-class ILowLevelService;
+class IGraphicsDevice;
 }
 
 /**
@@ -33,12 +33,12 @@ class ITranslateGizmoRenderService
 /** @brief basic ITranslateGizmoRenderService implementation */
 class TranslateGizmoRenderService : public BaseService, public ITranslateGizmoRenderService
 {
-	std::shared_ptr<render::ILowLevelService> graphic_;
+	std::shared_ptr<render::IGraphicsDevice> graphic_;
 
   public:
 	TranslateGizmoRenderService(const std::shared_ptr<Settings>& settings,
 								const std::shared_ptr<ILogManager>& log,
-								const std::shared_ptr<render::ILowLevelService>& graphic)
+								const std::shared_ptr<render::IGraphicsDevice>& graphic)
 		: BaseService(settings, log), graphic_(graphic){};
 
 	virtual void render(const TranslateGizmo&, float scale) override;

@@ -1,5 +1,5 @@
 ﻿/**
- * @file low_level_service.h
+ * @file graphics_device.h
  * @brief Encapsulates raylib logic
  *
  * Ideally raylib should not be included in .h files. But at the moment I don't have a clear idea of ​​
@@ -14,8 +14,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include <initializer_list>
-#include <span>
 #include <string>
 
 namespace gs
@@ -26,7 +24,7 @@ class ICameraService;
 namespace render
 {
 /** @brief Encapsulates low level graphic logic */
-class ILowLevelService
+class IGraphicsDevice
 {
   public:
 	virtual void setupCamera(const Camera& camera) /*const*/															  = 0;
@@ -50,23 +48,24 @@ class ILowLevelService
 
 	virtual void drawSphereWires(const Vec3& position, const Color&, float radius) const								  = 0;
 
+	virtual void drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const			  = 0;
 	virtual void drawBoundingBox(const Vec3& min, const Vec3& max, const Color&) const									  = 0;
 	virtual void drawModel(ResourceId, const Vec3& position, float scale) const											  = 0;
 
-	~ILowLevelService()																									  = default;
+	~IGraphicsDevice()																									  = default;
 };
 
-/** @brief Implements ILowLevelService with Raylib */
-class LowLevelService : public BaseService, public ILowLevelService
+/** @brief Implements IGraphicsDevice with Raylib */
+class GraphicsDevice : public BaseService, public IGraphicsDevice
 {
 	std::shared_ptr<IResourceManager> resources_;
 	std::shared_ptr<ICameraService> cameraService_;
 
   public:
-	LowLevelService(const std::shared_ptr<Settings>& settings,
-					const std::shared_ptr<ILogManager>& log,
-					const std::shared_ptr<IResourceManager>& resources,
-					const std::shared_ptr<ICameraService>& cameraService)
+	GraphicsDevice(const std::shared_ptr<Settings>& settings,
+				   const std::shared_ptr<ILogManager>& log,
+				   const std::shared_ptr<IResourceManager>& resources,
+				   const std::shared_ptr<ICameraService>& cameraService)
 		: BaseService(settings, log), resources_(resources), cameraService_(cameraService)
 	{
 	}
@@ -96,6 +95,7 @@ class LowLevelService : public BaseService, public ILowLevelService
 	virtual void drawAxesGrid(Axis up, const scene::Grid2D&) const override;
 
 	virtual void drawSphereWires(const Vec3& position, const Color&, float radius) const override;
+	virtual void drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const override;
 	virtual void drawBoundingBox(const Vec3& min, const Vec3& max, const Color&) const override;
 	virtual void drawModel(ResourceId, const Vec3& position, float scale) const override;
 };

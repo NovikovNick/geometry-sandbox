@@ -10,8 +10,6 @@
 #include "core/types.h"
 #include "entt/entt.hpp"
 
-#include <unordered_map>
-
 /** @brief Entity Component System */
 namespace gs::ecs
 {

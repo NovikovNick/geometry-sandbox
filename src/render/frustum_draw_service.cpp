@@ -2,7 +2,7 @@
 
 #include "core/camera_service.h"
 #include "core/settings.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "render/viewport_manager.h"
 
 #include "raylib.h"

@@ -21,15 +21,6 @@ include(cmake/fetch-imgui.cmake)
 include(cmake/fetch-eigen.cmake)
 add_subdirectory ("third_party")
 
-if (GSAND_USE_CLANG_TIDY)
-    set(CMAKE_CXX_CLANG_TIDY "clang-tidy")
-    if(MSVC AND NOT (${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang"))
-        set(CMAKE_CXX_CLANG_TIDY "${CMAKE_CXX_CLANG_TIDY};--extra-arg=/EHsc") # fix https://gitlab.kitware.com/cmake/cmake/-/work_items/20512
-    endif()
-endif()
-
-add_subdirectory ("src")
-
 if (GSAND_ENABLE_TESTS)
     enable_testing()
     include(cmake/fetch-googletest.cmake)
@@ -65,6 +56,20 @@ endif()
 if (GSAND_BUILD_SAMPLES)
     add_subdirectory ("samples")
 endif()
+
+if (GSAND_USE_CLANG_TIDY)
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy)
+    if(CLANG_TIDY_EXE)
+        set(CMAKE_CXX_CLANG_TIDY "clang-tidy;--fix")
+        if(MSVC AND NOT (${CMAKE_CXX_COMPILER_ID} STREQUAL "Clang"))
+            set(CMAKE_CXX_CLANG_TIDY "${CMAKE_CXX_CLANG_TIDY};--extra-arg=/EHsc") # fix https://gitlab.kitware.com/cmake/cmake/-/work_items/20512
+        endif()
+    else()
+        message(FATAL_ERROR "clang-tidy not found, abort")
+    endif()
+endif()
+
+add_subdirectory ("src")
 
 message(STATUS "")
 message(STATUS "${PROJECT_NAME} configuration summary:")

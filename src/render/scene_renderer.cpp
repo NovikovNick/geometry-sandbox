@@ -1,4 +1,4 @@
-#include "render/facade.h"
+#include "render/scene_renderer.h"
 
 #include "core/base_app_component.h"
 #include "core/ecs.h"
@@ -11,7 +11,7 @@
 #include "core/window_manager.h"
 #include "interaction/translate_gizmo.h"
 #include "render/frustum_draw_service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "render/mesh_instanced_draw_service.h"
 #include "render/viewport_manager.h"
 #include "ui/manager.h"
@@ -27,18 +27,18 @@
 
 namespace gs::render
 {
-Facade::Facade(const std::shared_ptr<Settings>& settings,
-			   const std::shared_ptr<ILogManager>& log,
-			   const std::shared_ptr<ecs::Registry>& registry,
-			   const std::shared_ptr<IResourceManager>& resourceManager,
-			   const std::shared_ptr<IUIManager>& uiManager,
-			   const std::shared_ptr<IUIStateManager>& uiStateManager,
-			   const std::shared_ptr<ITranslateGizmoRenderService>& translateGizmoRenderer,
-			   const std::shared_ptr<ILowLevelService>& graphic,
-			   const std::shared_ptr<IViewportManager>& viewportManager,
-			   const std::shared_ptr<IMeshInstancedDrawService>& meshInstancing,
-			   const std::shared_ptr<IFrustumDrawService>& frustumDrawer,
-			   const std::shared_ptr<IJobManager>& jobManager)
+SceneRenderer::SceneRenderer(const std::shared_ptr<Settings>& settings,
+							 const std::shared_ptr<ILogManager>& log,
+							 const std::shared_ptr<ecs::Registry>& registry,
+							 const std::shared_ptr<IResourceManager>& resourceManager,
+							 const std::shared_ptr<IUIManager>& uiManager,
+							 const std::shared_ptr<IUIStateManager>& uiStateManager,
+							 const std::shared_ptr<ITranslateGizmoRenderService>& translateGizmoRenderer,
+							 const std::shared_ptr<IGraphicsDevice>& graphic,
+							 const std::shared_ptr<IViewportManager>& viewportManager,
+							 const std::shared_ptr<IMeshInstancedDrawService>& meshInstancing,
+							 const std::shared_ptr<IFrustumDrawService>& frustumDrawer,
+							 const std::shared_ptr<IJobManager>& jobManager)
 	: BaseAppComponent(settings, log),					//
 	  registry_(registry),								//
 	  resourceManager_(resourceManager),				//
@@ -63,7 +63,7 @@ Facade::Facade(const std::shared_ptr<Settings>& settings,
 		});
 }
 
-void Facade::render()
+void SceneRenderer::render()
 {
 	const Timepoint measurementStart = Clock::now();
 
@@ -170,7 +170,7 @@ void Facade::render()
 	}
 }
 
-void Facade::updateCursorType()
+void SceneRenderer::updateCursorType()
 {
 	switch (uiStateManager_->getState().cursorType)
 	{
@@ -179,7 +179,7 @@ void Facade::updateCursorType()
 	}
 }
 
-void Facade::updateViewports()
+void SceneRenderer::updateViewports()
 {
 	const ui::State& ui = uiStateManager_->getState();
 	for (std::size_t i = 0; i < ui.cameras.size(); ++i)
@@ -207,7 +207,7 @@ void Facade::updateViewports()
 	}
 }
 
-void Facade::debug()
+void SceneRenderer::debug()
 {
 	ui::State& ui = uiStateManager_->getState();
 	if (settings_->showPerformance)
@@ -230,7 +230,7 @@ void Facade::debug()
 	}
 }
 
-void Facade::drawScene(const Camera& camera)
+void SceneRenderer::drawScene(const Camera& camera)
 {
 	graphic_->drawAxesGrid(camera.upAxis, settings_->grid);
 

@@ -24,10 +24,10 @@
 #include "feature/ortho_projection_view_manager.h"
 #include "interaction/service.h"
 #include "interaction/translate_gizmo.h"
-#include "render/facade.h"
 #include "render/frustum_draw_service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "render/mesh_instanced_draw_service.h"
+#include "render/scene_renderer.h"
 #include "render/viewport_manager.h"
 #include "ui/manager.h"
 #include "ui/service.h"
@@ -233,9 +233,9 @@ inline auto getFeatureContext()
 
 inline auto getRenderContext()
 {
-	return boost::di::make_injector(bind<render::IFacade, render::Facade>(),
+	return boost::di::make_injector(bind<render::ISceneRenderer, render::SceneRenderer>(),
 									bind<render::IFrustumDrawService, render::FrustumDrawService>(),
-									bind<render::ILowLevelService, render::LowLevelService>(),
+									bind<render::IGraphicsDevice, render::GraphicsDevice>(),
 									bind<render::IMeshInstancedDrawService, render::MeshInstancedDrawService>(),
 									bind<render::IViewportManager, render::ViewportManager>());
 }
@@ -256,12 +256,12 @@ inline auto& getContext()
 	static auto ctx = []()
 	{
 		auto injector	   = boost::di::make_injector(getPlatformContext(),
-													  getCoreContext(),
-													  getAnimationContext(),
-													  getUIContext(),
-													  getInteractionContext(),
-													  getFeatureContext(),
-													  getRenderContext());
+												  getCoreContext(),
+												  getAnimationContext(),
+												  getUIContext(),
+												  getInteractionContext(),
+												  getFeatureContext(),
+												  getRenderContext());
 
 		Settings& settings = injector.create<Settings&>();
 		settings		   = createDefaultSettings();

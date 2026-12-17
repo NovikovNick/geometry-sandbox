@@ -10,7 +10,7 @@
 #include "core/types.h"
 #include "core/window_manager.h"
 #include "interaction/service.h"
-#include "render/facade.h"
+#include "render/scene_renderer.h"
 #include "render/viewport_manager.h"
 #include "settings.h"
 #include "ui/manager.h"
@@ -27,7 +27,7 @@ Application::Application(const std::shared_ptr<ecs::Registry>& registry,
 						 const std::shared_ptr<animation::IManager>& animationManager,
 						 const std::shared_ptr<IUIManager>& uiManager,
 						 const std::shared_ptr<IUIStateManager>& uiStateManager,
-						 const std::shared_ptr<render::IFacade>& renderer,
+						 const std::shared_ptr<render::ISceneRenderer>& renderer,
 						 const std::shared_ptr<ICameraControllerService>& cameraController,
 						 const std::shared_ptr<IInteractionService>& interationService,
 						 const std::shared_ptr<render::IViewportManager>& viewportManager,

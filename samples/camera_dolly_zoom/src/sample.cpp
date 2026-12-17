@@ -23,7 +23,7 @@
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"
@@ -71,8 +71,8 @@ void setupScene(Parameters& params, Entities& entities)
 	auto& ctx			 = di::getContext();
 	auto& sceneService	 = ctx.create<ISceneService&>();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
-	auto& facade		 = ctx.create<render::IFacade&>();
-	auto& graphic		 = ctx.create<render::ILowLevelService&>();
+	auto& facade		 = ctx.create<render::ISceneRenderer&>();
+	auto& graphic		 = ctx.create<render::IGraphicsDevice&>();
 	auto& cameraService	 = ctx.create<ICameraService&>();
 	auto& input			 = ctx.create<IInputManager&>();
 	auto& resources		 = ctx.create<IResourceManager&>();
@@ -100,13 +100,13 @@ void setupScene(Parameters& params, Entities& entities)
 											   .origin	   = Vec3{0.0F, 0.0F, 0.0F},
 											   .scale	   = 1.0F,
 											   .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/camera.glb")});
-	entities.duck	= sceneService.addModel({.position	 = Vec3::Zero(),  //
-											 .origin	 = Vec3{0.2F, 0.0F, 0.0F},
-											 .scale		 = 1.0F,
-											 .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/little_duck.glb")});
-	entities.dLabel = sceneService.addText({.text = "d", .color = Color::white(), .fontSize = settings.canvasFontSize});
-	entities.rLabel = sceneService.addText({.text = "r", .color = Color::white(), .fontSize = settings.canvasFontSize});
-	entities.tLabel = sceneService.addText({.text = "t", .color = Color::white(), .fontSize = settings.canvasFontSize});
+	entities.duck	  = sceneService.addModel({.position   = Vec3::Zero(),	//
+											   .origin	   = Vec3{0.2F, 0.0F, 0.0F},
+											   .scale	   = 1.0F,
+											   .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/little_duck.glb")});
+	entities.dLabel	  = sceneService.addText({.text = "d", .color = Color::white(), .fontSize = settings.canvasFontSize});
+	entities.rLabel	  = sceneService.addText({.text = "r", .color = Color::white(), .fontSize = settings.canvasFontSize});
+	entities.tLabel	  = sceneService.addText({.text = "t", .color = Color::white(), .fontSize = settings.canvasFontSize});
 
 	facade.onRender(
 		[&]()
@@ -211,8 +211,8 @@ void setupPlaybackAnimation(const Parameters& params)
 	auto& animManager	 = ctx.create<animation::IManager&>();
 	auto& player		 = ctx.create<animation::IPlayerManager&>();
 	auto& cameraService	 = ctx.create<ICameraService&>();
-	auto& facade		 = ctx.create<render::IFacade&>();
-	auto& graphic		 = ctx.create<render::ILowLevelService&>();
+	auto& facade		 = ctx.create<render::ISceneRenderer&>();
+	auto& graphic		 = ctx.create<render::IGraphicsDevice&>();
 	auto& log			 = ctx.create<ILogManager&>();
 	auto& settings		 = ctx.create<Settings&>();
 
@@ -258,8 +258,8 @@ void setupPlaybackAnimation(const Parameters& params)
 		ortographic				= beginCamera;
 		ortographic.perspective = false;
 		ortographic.fovY		= calculateFOVAtDistance(/*oldDistance*/ beginCamera.zNear + params.zFixed,
-														 /*oldFov*/ beginCamera.fovY,
-														 /*newDistance*/ beginCamera.zNear);
+													 /*oldFov*/ beginCamera.fovY,
+													 /*newDistance*/ beginCamera.zNear);
 
 		keyframes += keyframe(0s) | accessor::camera(kSampleCameraIndex) << perspective;
 		keyframes += keyframe(1s) | accessor::camera(kSampleCameraIndex) << key(almostOrthographicPerspective, perspectiveLerp);
@@ -272,8 +272,8 @@ void setupPlaybackAnimation(const Parameters& params)
 		almostOrthographicPerspective			  = beginCamera;
 		almostOrthographicPerspective.perspective = false;
 		const float d							  = calculateDistanceAtFOV(/*oldDistance*/ beginCamera.zNear,
-																		   /*oldFov*/ beginCamera.fovY,
-																		   /*newFov*/ 0.01);
+											   /*oldFov*/ beginCamera.fovY,
+											   /*newFov*/ 0.01);
 		almostOrthographicPerspective.fovY		  = 0.01;
 		almostOrthographicPerspective.position += -cameraService.getForward(beginCamera) * d;
 		almostOrthographicPerspective.zNear += d;
@@ -282,8 +282,8 @@ void setupPlaybackAnimation(const Parameters& params)
 		perspective				= beginCamera;
 		perspective.perspective = true;
 		perspective.fovY		= calculateFOVAtDistance(/*oldDistance*/ beginCamera.zNear,
-														 /*oldFov*/ beginCamera.fovY,
-														 /*newDistance*/ beginCamera.zNear + params.zFixed);
+													 /*oldFov*/ beginCamera.fovY,
+													 /*newDistance*/ beginCamera.zNear + params.zFixed);
 
 		keyframes += keyframe(0s) | accessor::camera(kSampleCameraIndex) << ortographic;
 		keyframes += keyframe(1s) | accessor::camera(kSampleCameraIndex) << key(almostOrthographicPerspective, ortographicLerp);

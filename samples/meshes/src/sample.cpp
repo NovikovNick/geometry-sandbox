@@ -22,7 +22,7 @@
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"
@@ -73,8 +73,8 @@ void setupScene(Parameters& params)
 	auto& app					  = ctx.create<Application&>();	 // Application should be created first
 	auto& uiStateManager		  = ctx.create<IUIStateManager&>();
 	auto& sceneService			  = ctx.create<ISceneService&>();
-	auto& renderer				  = ctx.create<render::IFacade&>();
-	auto& graphic				  = ctx.create<render::ILowLevelService&>();
+	auto& renderer				  = ctx.create<render::ISceneRenderer&>();
+	auto& graphic				  = ctx.create<render::IGraphicsDevice&>();
 	auto& cameraService			  = ctx.create<ICameraService&>();
 	auto& cameraControllerService = ctx.create<ICameraControllerService&>();
 	auto& input					  = ctx.create<IInputManager&>();

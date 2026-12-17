@@ -7,8 +7,8 @@
 #include "core/configuration.h"
 #include "core/math.h"
 #include "core/types.h"
-#include "render/facade.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
+#include "render/scene_renderer.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 
@@ -85,8 +85,8 @@ void setupScene(Trackball& trackball)
 	auto& context		= di::getContext();
 	auto& camera		= context.create<IUIStateManager&>().getState().cameras[0];
 	auto& cameraService = context.create<ICameraService&>();
-	auto& renderer		= context.create<render::IFacade&>();
-	auto& graphics		= context.create<render::ILowLevelService&>();
+	auto& renderer		= context.create<render::ISceneRenderer&>();
+	auto& graphics		= context.create<render::IGraphicsDevice&>();
 	auto& settings		= context.create<Settings&>();
 	auto& uiManager		= context.create<IUIManager&>();
 

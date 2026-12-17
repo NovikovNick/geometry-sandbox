@@ -1,13 +1,11 @@
 ﻿#include "core/camera_service.h"
 
-#include "core/log_manager.h"
 #include "core/math.h"
 #include "core/settings.h"
 #include "core/types.h"
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 #include <stdexcept>
 
 namespace gs

@@ -1,5 +1,5 @@
 /**
- * @file facade.h
+ * @file scene_renderer.h
  * @brief Manages all specific services a managers to render
  * @author MetalHeart
  */
@@ -29,15 +29,15 @@ namespace render
 class IViewportManager;
 class IMeshInstancedDrawService;
 class IFrustumDrawService;
-class ILowLevelService;
+class IGraphicsDevice;
 
 /** @brief facade for all rendering */
-class IFacade
+class ISceneRenderer
 {
   public:
 	virtual void render()								  = 0;
 	virtual void onRender(std::function<void()> callback) = 0;
-	virtual ~IFacade()									  = default;
+	virtual ~ISceneRenderer()							  = default;
 };
 
 /**
@@ -45,14 +45,14 @@ class IFacade
  *
  * @todo pointTransforms_ and pointColors_ is a TMP solution. They should be in moved to ecs after implemented rotation
  */
-class Facade : public BaseAppComponent, public IFacade
+class SceneRenderer : public BaseAppComponent, public ISceneRenderer
 {
 	std::shared_ptr<ecs::Registry> registry_;
 	std::shared_ptr<IResourceManager> resourceManager_;
 	std::shared_ptr<IUIManager> uiManager_;
 	std::shared_ptr<IUIStateManager> uiStateManager_;
 	std::shared_ptr<ITranslateGizmoRenderService> translateGizmoRenderer_;
-	std::shared_ptr<ILowLevelService> graphic_;
+	std::shared_ptr<IGraphicsDevice> graphic_;
 	std::shared_ptr<IViewportManager> viewportManager_;
 	std::shared_ptr<IMeshInstancedDrawService> meshInstancing_;
 	std::shared_ptr<IFrustumDrawService> frustumDrawer_;
@@ -67,18 +67,18 @@ class Facade : public BaseAppComponent, public IFacade
 	ResourceId pointModelId_{};
 
   public:
-	Facade(const std::shared_ptr<Settings>&,
-		   const std::shared_ptr<ILogManager>&,
-		   const std::shared_ptr<ecs::Registry>&,
-		   const std::shared_ptr<IResourceManager>&,
-		   const std::shared_ptr<IUIManager>&,
-		   const std::shared_ptr<IUIStateManager>&,
-		   const std::shared_ptr<ITranslateGizmoRenderService>&,
-		   const std::shared_ptr<ILowLevelService>&,
-		   const std::shared_ptr<IViewportManager>&,
-		   const std::shared_ptr<IMeshInstancedDrawService>&,
-		   const std::shared_ptr<IFrustumDrawService>&,
-		   const std::shared_ptr<IJobManager>&);
+	SceneRenderer(const std::shared_ptr<Settings>&,
+				  const std::shared_ptr<ILogManager>&,
+				  const std::shared_ptr<ecs::Registry>&,
+				  const std::shared_ptr<IResourceManager>&,
+				  const std::shared_ptr<IUIManager>&,
+				  const std::shared_ptr<IUIStateManager>&,
+				  const std::shared_ptr<ITranslateGizmoRenderService>&,
+				  const std::shared_ptr<IGraphicsDevice>&,
+				  const std::shared_ptr<IViewportManager>&,
+				  const std::shared_ptr<IMeshInstancedDrawService>&,
+				  const std::shared_ptr<IFrustumDrawService>&,
+				  const std::shared_ptr<IJobManager>&);
 
 	virtual void render() override;
 	virtual void onRender(std::function<void()> callback) override { onRenderCallback_ = callback; }

@@ -7,10 +7,8 @@
 
 #include <algorithm>
 #include <array>
-#include <bitset>
 #include <cstddef>
 #include <utility>
-#include <vector>
 
 namespace gs
 {

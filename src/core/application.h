@@ -71,7 +71,7 @@ class IManager;
 }
 namespace render
 {
-class IFacade;
+class ISceneRenderer;
 class IViewportManager;
 }  // namespace render
 
@@ -85,7 +85,7 @@ class Application
 	std::shared_ptr<animation::IManager> animationManager_;
 	std::shared_ptr<IUIManager> uiManager_;
 	std::shared_ptr<IUIStateManager> uiStateManager_;
-	std::shared_ptr<render::IFacade> renderer_;
+	std::shared_ptr<render::ISceneRenderer> renderer_;
 	std::shared_ptr<ICameraControllerService> cameraController_;
 	std::shared_ptr<IInteractionService> interationService_;
 	std::shared_ptr<render::IViewportManager> viewportManager_;
@@ -101,7 +101,7 @@ class Application
 				const std::shared_ptr<animation::IManager>&,
 				const std::shared_ptr<IUIManager>&,
 				const std::shared_ptr<IUIStateManager>&,
-				const std::shared_ptr<render::IFacade>&,
+				const std::shared_ptr<render::ISceneRenderer>&,
 				const std::shared_ptr<ICameraControllerService>&,
 				const std::shared_ptr<IInteractionService>&,
 				const std::shared_ptr<render::IViewportManager>&,

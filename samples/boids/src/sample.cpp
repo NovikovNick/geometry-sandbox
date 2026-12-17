@@ -20,7 +20,7 @@
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"

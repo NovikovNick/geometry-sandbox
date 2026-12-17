@@ -11,11 +11,11 @@ add_library(${PROJECT_NAME}-core STATIC
     "core/input_manager_raylib.cpp"
     "core/job_manager.cpp"
 
-    "render/facade.cpp"
+    "render/scene_renderer.cpp"
     "render/mesh_instanced_draw_service.cpp"
     "render/frustum_draw_service.cpp"
     "render/viewport_manager.cpp"
-    "render/low_level_service.cpp"
+    "render/graphics_device.cpp"
     
     "animation/service.cpp"
     "animation/manager.cpp"

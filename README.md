@@ -31,6 +31,7 @@
 ## Getting Started
 - `uv run ./scripts/cli.py server` deploys on localhost:8000
 - `uv run ./scripts/cli.py build --preset linux-debug` compiles with the default CMake generator
+- `uv run ./scripts/cli.py codestyle --preset linux-debug` compiles with clang-tidy enabled
 - `uv run ./scripts/cli.py concat . -o /tmp/geometry-sandbox.txt` collects the project sources into one text file
 
 Check preset in `CMakePresets.json`

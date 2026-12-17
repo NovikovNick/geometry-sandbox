@@ -1,4 +1,4 @@
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 
 #include "core/camera_service.h"
 #include "core/math.h"
@@ -71,7 +71,7 @@ void drawGrid(const scene::Grid2D& grid)
 }
 }  // namespace
 
-void LowLevelService::setupCamera(const Camera& camera)
+void GraphicsDevice::setupCamera(const Camera& camera)
 {
 	rlDrawRenderBatchActive();	// Update and draw internal render batch
 
@@ -91,7 +91,7 @@ void LowLevelService::setupCamera(const Camera& camera)
 	rlEnableDepthTest();  // Enable DEPTH_TEST for 3D
 }
 
-void LowLevelService::cleanupCamera()
+void GraphicsDevice::cleanupCamera()
 {
 	rlDrawRenderBatchActive();	// Update and draw internal render batch
 
@@ -106,12 +106,12 @@ void LowLevelService::cleanupCamera()
 	rlDisableDepthTest();  // Disable DEPTH_TEST for 2D
 }
 
-void LowLevelService::clearBackground(const Color& color) const
+void GraphicsDevice::clearBackground(const Color& color) const
 {
 	ClearBackground(convert(color));
 }
 
-void LowLevelService::drawLine(const Vec3& startWorld, const Vec3& endWorld, float thickness, const Color& color) const
+void GraphicsDevice::drawLine(const Vec3& startWorld, const Vec3& endWorld, float thickness, const Color& color) const
 {
 	constexpr int kCylinderSides = 16;
 	DrawCylinderEx(convert(startWorld),
@@ -122,12 +122,12 @@ void LowLevelService::drawLine(const Vec3& startWorld, const Vec3& endWorld, flo
 				   convert(color));
 }
 
-void LowLevelService::drawDashedLine(const Vec3& startWorld,
-									 const Vec3& endWorld,
-									 const float thickness,
-									 const Color& color,
-									 const float dashLengthMax,
-									 const float gapLength) const
+void GraphicsDevice::drawDashedLine(const Vec3& startWorld,
+									const Vec3& endWorld,
+									const float thickness,
+									const Color& color,
+									const float dashLengthMax,
+									const float gapLength) const
 {
 
 	const Vec3 segment			 = endWorld - startWorld;
@@ -150,11 +150,11 @@ void LowLevelService::drawDashedLine(const Vec3& startWorld,
 	}
 }
 
-void LowLevelService::drawArrow(const Vec3& startWorld,
-								const Vec3& endWorld,
-								const float thickness,
-								const Color& color,
-								float size) const
+void GraphicsDevice::drawArrow(const Vec3& startWorld,
+							   const Vec3& endWorld,
+							   const float thickness,
+							   const Color& color,
+							   float size) const
 {
 	constexpr int kCylinderSides = 16;
 	const float headSize		 = thickness * size / 2;
@@ -177,14 +177,14 @@ void LowLevelService::drawArrow(const Vec3& startWorld,
 				   convert(color));
 }
 
-void LowLevelService::drawAABB(const AABB& box, const Color& color) const
+void GraphicsDevice::drawAABB(const AABB& box, const Color& color) const
 {
 	const Vec3 size{box.max.x() - box.min.x(), box.max.y() - box.min.y(), box.max.z() - box.min.z()};
 	const Vec3 center{box.min.x() + (size.x() / 2), box.min.y() + (size.y() / 2), box.min.z() + (size.z() / 2)};
 	DrawCube(convert(center), size.x(), size.y(), size.z(), convert(color));
 }
 
-void LowLevelService::drawAABBFramed(const AABB& aabb, const Color& color, float thickness) const
+void GraphicsDevice::drawAABBFramed(const AABB& aabb, const Color& color, float thickness) const
 {
 	const Vec3 x{aabb.max.x() - aabb.min.x(), 0.0F, 0.0F};
 	const Vec3 y{0.0F, aabb.max.y() - aabb.min.y(), 0.0F};
@@ -219,7 +219,7 @@ void LowLevelService::drawAABBFramed(const AABB& aabb, const Color& color, float
 	drawLine(v110, v111, thickness, color);
 }
 
-void LowLevelService::drawPlane(const Plane& plane, const Color& color) const
+void GraphicsDevice::drawPlane(const Plane& plane, const Color& color) const
 {
 	constexpr float width	= 3.0F;
 	constexpr float height	= 3.0F;
@@ -245,11 +245,11 @@ void LowLevelService::drawPlane(const Plane& plane, const Color& color) const
 	drawPlane(plane.normal.normalized() * -1.0F);  // backface
 }
 
-void LowLevelService::drawText(const Camera& cam,
-							   const std::string& str,
-							   const Vec3& worldPos,
-							   const Color& color,
-							   const float fontSize) const
+void GraphicsDevice::drawText(const Camera& cam,
+							  const std::string& str,
+							  const Vec3& worldPos,
+							  const Color& color,
+							  const float fontSize) const
 {
 	const auto width	 = static_cast<float>(cam.width);
 	const auto height	 = static_cast<float>(cam.height);
@@ -279,7 +279,7 @@ void LowLevelService::drawText(const Camera& cam,
 			   convert(color));
 }
 
-void LowLevelService::drawAxesGrid(Axis up, const scene::Grid2D& grid) const
+void GraphicsDevice::drawAxesGrid(Axis up, const scene::Grid2D& grid) const
 {
 	switch (up)
 	{
@@ -316,19 +316,28 @@ void LowLevelService::drawAxesGrid(Axis up, const scene::Grid2D& grid) const
 	drawArrow(Vec3::Zero(), Vec3::UnitZ() * grid.gridSize / 2, settings_->lineThickness, Color::blue(), settings_->gizmoArrowSize);
 }
 
-void LowLevelService::drawSphereWires(const Vec3& position, const Color& color, float radius) const
+void GraphicsDevice::drawSphereWires(const Vec3& position, const Color& color, float radius) const
 {
 	constexpr int kSphereRings	= 6;
 	constexpr int kSphereSlices = 6;
 	DrawSphereWires(convert(position), radius, kSphereRings, kSphereSlices, convert(color));
 }
 
-void LowLevelService::drawBoundingBox(const Vec3& min, const Vec3& max, const Color& color) const
+void GraphicsDevice::drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const
+{
+	const auto tint = convert(color);
+	DrawTriangle3D(convert(a), convert(b), convert(c), tint);
+	DrawTriangle3D(convert(a), convert(c), convert(d), tint);
+	DrawTriangle3D(convert(c), convert(b), convert(a), tint);
+	DrawTriangle3D(convert(d), convert(c), convert(a), tint);
+}
+
+void GraphicsDevice::drawBoundingBox(const Vec3& min, const Vec3& max, const Color& color) const
 {
 	DrawBoundingBox(BoundingBox{.min = convert(min), .max = convert(max)}, convert(color));
 }
 
-void LowLevelService::drawModel(ResourceId resourceId, const Vec3& position, float scale) const
+void GraphicsDevice::drawModel(ResourceId resourceId, const Vec3& position, float scale) const
 {
 	DrawModel(resources_->getModel(resourceId), convert(position), scale, ::WHITE);
 }

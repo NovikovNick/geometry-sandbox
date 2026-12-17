@@ -1,5 +1,6 @@
 #include "resource_manager.h"
 
+#include "core/base_app_component.h"
 #include "core/job_manager.h"
 #include "core/log_manager.h"
 #include "core/settings.h"
@@ -7,9 +8,14 @@
 #include "imgui.h"
 #include "raylib.h"
 
-#include <cstddef>
+#include <cassert>
+#include <cstdint>
 #include <filesystem>
 #include <format>
+#include <memory>
+#include <functional>
+#include <limits>
+#include <utility>
 
 namespace gs
 {

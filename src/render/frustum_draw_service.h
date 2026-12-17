@@ -12,8 +12,6 @@
 #include "core/base_app_component.h"
 #include "core/types.h"
 
-#include "raylib.h"
-
 #include <initializer_list>
 #include <span>
 #include <string>
@@ -26,7 +24,7 @@ class ICameraService;
 namespace render
 {
 class IViewportManager;
-class ILowLevelService;
+class IGraphicsDevice;
 
 /** @brief Draws camera frustum */
 class IFrustumDrawService
@@ -42,7 +40,7 @@ class FrustumDrawService : public BaseService, public IFrustumDrawService
 	std::shared_ptr<IResourceManager> resources_;
 	std::shared_ptr<ICameraService> cameraService_;
 	std::shared_ptr<IViewportManager> viewports_;
-	std::shared_ptr<ILowLevelService> graphic_;
+	std::shared_ptr<IGraphicsDevice> graphic_;
 
   public:
 	FrustumDrawService(const std::shared_ptr<Settings>& settings,
@@ -50,7 +48,7 @@ class FrustumDrawService : public BaseService, public IFrustumDrawService
 					   const std::shared_ptr<IResourceManager>& resources,
 					   const std::shared_ptr<ICameraService>& cameraService,
 					   const std::shared_ptr<IViewportManager>& viewports,
-					   const std::shared_ptr<ILowLevelService>& graphic)
+					   const std::shared_ptr<IGraphicsDevice>& graphic)
 		: BaseService(settings, log), resources_(resources), cameraService_(cameraService), viewports_(viewports), graphic_(graphic)
 	{
 	}

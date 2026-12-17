@@ -21,6 +21,8 @@ def configure(args):
         "cmake",
         "--preset", args.preset,
     ]
+    if getattr(args, "clang_tidy", False):
+        command.append("-DGSAND_USE_CLANG_TIDY=ON")
 
     run(command)
 
@@ -57,6 +59,10 @@ def build(args):
     run(command)
 
 
+def codestyle(args):
+    build(args)
+
+
 def test(args):
     command = [
         "ctest",
@@ -77,6 +83,7 @@ STEPS = {
     "test": test,
     "docs": docs,
     "server": server,
+    "codestyle": codestyle,
 }
 
 DEPENDENCIES = {
@@ -85,6 +92,7 @@ DEPENDENCIES = {
     "test": ["build"],
     "docs": ["configure"],
     "server": ["build"],
+    "codestyle": ["configure"],
 }
 
 def execute_step(name, args, executed=None):
@@ -111,6 +119,7 @@ def main():
             "  %(prog)s configure --preset linux-debug\n"
             "  %(prog)s build --preset linux-debug\n"
             "  %(prog)s test --preset linux-debug\n"
+            "  %(prog)s codestyle --preset linux-debug\n"
             "  %(prog)s docs\n"
             "  %(prog)s server\n"
             "  %(prog)s concat ."
@@ -136,6 +145,16 @@ def main():
                                 description=("For WASM presets, Emscripten SDK is initialized automatically."))
     add_common_arguments(p)
     p.set_defaults(func=lambda args: execute_step("build", args))
+
+    # Code style
+    p = subparsers.add_parser(
+        "codestyle",
+        help="Run clang-tidy while building the project.",
+        description="Configure the selected CMake preset with clang-tidy enabled and build the project.",
+    )
+    add_common_arguments(p)
+    p.set_defaults(clang_tidy=True,
+                   func=lambda args: execute_step("codestyle", args))
 
     # Test
     p = subparsers.add_parser("test", 

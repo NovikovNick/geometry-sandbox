@@ -19,7 +19,7 @@
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
-#include "render/low_level_service.h"
+#include "render/graphics_device.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"
@@ -60,8 +60,8 @@ void setupScene(Parameters& params, Entities& entities)
 	auto& ctx			 = di::getContext();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
 	auto& sceneService	 = ctx.create<ISceneService&>();
-	auto& renderer		 = ctx.create<render::IFacade&>();
-	auto& graphic		 = ctx.create<render::ILowLevelService&>();
+	auto& renderer		 = ctx.create<render::ISceneRenderer&>();
+	auto& graphic		 = ctx.create<render::IGraphicsDevice&>();
 	auto& cameraService	 = ctx.create<ICameraService&>();
 	auto& settings		 = ctx.create<Settings&>();
 	auto& log			 = ctx.create<ILogManager&>();
@@ -78,9 +78,9 @@ void setupScene(Parameters& params, Entities& entities)
 			const float sinHalfTheta = std::sin(theta / 2);
 
 			const Vec3 vq			 = Vec3{params.quaternion.x() / sinHalfTheta,  //
-											params.quaternion.y() / sinHalfTheta,
-											params.quaternion.z() / sinHalfTheta}
-										   .normalized();
+									params.quaternion.y() / sinHalfTheta,
+									params.quaternion.z() / sinHalfTheta}
+								.normalized();
 
 			log.frameLog("{:8.2f} {:8.2f} {:8.2f} ", vq.x(), vq.y(), vq.z());
 			graphic.drawArrow(Vec3::Zero(), vq, settings.lineThickness, Color::yellow(), settings.gizmoArrowSize);
@@ -131,8 +131,8 @@ void setupPlaybackAnimation(const Parameters& params)
 	auto& animManager	 = ctx.create<animation::IManager&>();
 	auto& player		 = ctx.create<animation::IPlayerManager&>();
 	auto& cameraService	 = ctx.create<ICameraService&>();
-	auto& facade		 = ctx.create<render::IFacade&>();
-	auto& graphic		 = ctx.create<render::ILowLevelService&>();
+	auto& facade		 = ctx.create<render::ISceneRenderer&>();
+	auto& graphic		 = ctx.create<render::IGraphicsDevice&>();
 	auto& log			 = ctx.create<ILogManager&>();
 	auto& settings		 = ctx.create<Settings&>();
 
@@ -212,7 +212,7 @@ void setupUI(Parameters& params, const Entities& entities)
 					const Quat qFromEuler = Eigen::AngleAxisf(yaw, Vec3::UnitX())	   //
 											* Eigen::AngleAxisf(pitch, Vec3::UnitY())  //
 											* Eigen::AngleAxisf(roll, Vec3::UnitZ());
-					params.quaternion	  = qFromEuler.normalized();
+					params.quaternion = qFromEuler.normalized();
 					updateScene(params, entities);
 				};
 			}
