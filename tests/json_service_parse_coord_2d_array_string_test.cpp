@@ -2,7 +2,7 @@
 
 #include <gtest/gtest.h>
 
-#include "core/configuration.h"
+#include "config/configuration.h"
 #include "core/json_service.h"
 #include "core/log_manager.h"
 #include "core/settings.h"

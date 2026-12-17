@@ -11,8 +11,8 @@
 
 #include "animation/manager.h"
 #include "animation/service.h"
+#include "config/configuration.h"
 #include "core/application.h"
-#include "core/configuration.h"
 #include "core/ecs.h"
 #include "core/math.h"
 #include "core/scene_service.h"

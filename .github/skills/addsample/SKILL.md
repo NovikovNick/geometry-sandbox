@@ -12,6 +12,7 @@ Use this skill when creating a new sample
 - Create the sample in `samples/<name>/`.
 - Keep the implementation in `src/sample.cpp`.
 - implement methods from `src/sample.h` for application entry points.
+- If the sample needs to override functionality of a service from `src/`, configure that override through DI in `src/sample_context.h` and use the sample context.
 - Register the sample from `samples/CMakeLists.txt` with `add_subdirectory("<name>").`
 - Use one CMake file at `samples/<name>/CMakeLists.txt`:
 

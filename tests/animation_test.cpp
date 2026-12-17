@@ -5,7 +5,7 @@
 #include "animation/dsl.h"
 #include "animation/manager.h"
 #include "animation/service.h"
-#include "core/configuration.h"
+#include "config/configuration.h"
 #include "core/log_manager.h"
 #include "core/scene_service.h"
 #include "core/settings.h"

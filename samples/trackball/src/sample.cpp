@@ -3,8 +3,8 @@
  */
 #include "sample.h"
 
+#include "config/configuration.h"
 #include "core/application.h"
-#include "core/configuration.h"
 #include "core/math.h"
 #include "core/types.h"
 #include "render/graphics_device.h"

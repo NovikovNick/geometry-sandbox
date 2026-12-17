@@ -12,18 +12,20 @@
 #include "animation/player_manager.h"
 #include "core/application.h"
 #include "core/camera_controller_service.h"
-#include "core/configuration.h"
 #include "core/ecs.h"
 #include "core/input_manager.h"
 #include "core/math.h"
 #include "core/resource_manager.h"
 #include "core/scene_service.h"
+#include "core/settings.h"
 #include "core/types.h"
 #include "dolly_zoom_math.h"
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
 #include "render/graphics_device.h"
+#include "render/scene_renderer.h"
+#include "sample_context.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"
@@ -68,7 +70,7 @@ void setupScene(Parameters& params, Entities& entities)
 {
 
 	// NOLINTBEGIN(*-magic-numbers)
-	auto& ctx			 = di::getContext();
+	auto& ctx			 = getSampleContext();
 	auto& sceneService	 = ctx.create<ISceneService&>();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
 	auto& facade		 = ctx.create<render::ISceneRenderer&>();
@@ -206,7 +208,7 @@ void setupScene(Parameters& params, Entities& entities)
 
 void setupPlaybackAnimation(const Parameters& params)
 {
-	auto& ctx			 = di::getContext();
+	auto& ctx			 = getSampleContext();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
 	auto& animManager	 = ctx.create<animation::IManager&>();
 	auto& player		 = ctx.create<animation::IPlayerManager&>();
@@ -300,7 +302,7 @@ void setupPlaybackAnimation(const Parameters& params)
 /** @brief Recalculate data and update positions after UI update or dragging scene objects */
 void updateScene(const Parameters& params, const Entities& entities)
 {
-	auto& ctx			  = di::getContext();
+	auto& ctx			  = getSampleContext();
 	auto& sceneService	  = ctx.create<ISceneService&>();
 	auto& uiStateManager  = ctx.create<IUIStateManager&>();
 
@@ -322,7 +324,7 @@ void updateScene(const Parameters& params, const Entities& entities)
 
 void enableInteractionLogic(Parameters& params, const Entities& entities)
 {
-	auto& ctx							   = di::getContext();
+	auto& ctx							   = getSampleContext();
 	auto& registry						   = ctx.create<ecs::Registry&>();
 
 	constexpr float kObjectCollisionRadius = 1.0F;
@@ -339,7 +341,7 @@ void enableInteractionLogic(Parameters& params, const Entities& entities)
 
 void disableInteractionLogic(const Entities& entities)
 {
-	auto& ctx	   = di::getContext();
+	auto& ctx	   = getSampleContext();
 	auto& registry = ctx.create<ecs::Registry&>();
 
 	registry.remove<ecs::component::SphereCollider>(entities.position);
@@ -348,7 +350,7 @@ void disableInteractionLogic(const Entities& entities)
 
 void setupUI(Parameters& params, const Entities& entities)
 {
-	auto& ctx									 = di::getContext();
+	auto& ctx									 = getSampleContext();
 	auto& uiStateManager						 = ctx.create<IUIStateManager&>();
 	auto& uiManager								 = ctx.create<IUIManager&>();
 	auto& settings								 = ctx.create<Settings&>();
@@ -431,7 +433,7 @@ void setupUI(Parameters& params, const Entities& entities)
 
 Application& getApp()
 {
-	static auto instance = di::getContext().create<Application>();
+	static auto instance = getSampleContext().create<Application>();
 	return instance;
 }
 }  // namespace

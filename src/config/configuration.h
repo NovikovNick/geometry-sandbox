@@ -1,37 +1,20 @@
 /**
- * @file configuration.h
+ * @file config/configuration.h
  * @brief define all settings and setup dependency injection context
  * @author MetalHeart
  */
 #ifndef GEOMETRY_SANDBOX_CONFIGURATION_H
 #define GEOMETRY_SANDBOX_CONFIGURATION_H
 
-#include "animation/manager.h"
-#include "animation/player_manager.h"
-#include "animation/service.h"
-#include "core/application.h"
-#include "core/camera_controller_service.h"
-#include "core/camera_service.h"
-#include "core/input_manager.h"
-#include "core/job_manager.h"
-#include "core/json_service.h"
-#include "core/log_manager.h"
+#include "config/animation_context.h"
+#include "config/bind.h"
+#include "config/core_context.h"
+#include "config/feature_context.h"
+#include "config/interaction_context.h"
+#include "config/render_context.h"
+#include "config/ui_context.h"
 #include "core/math.h"
-#include "core/resource_manager.h"
-#include "core/scene_service.h"
 #include "core/settings.h"
-#include "feature/camera_idle_rotation_manager.h"
-#include "feature/ortho_projection_view_manager.h"
-#include "interaction/service.h"
-#include "interaction/translate_gizmo.h"
-#include "render/frustum_draw_service.h"
-#include "render/graphics_device.h"
-#include "render/mesh_instanced_draw_service.h"
-#include "render/scene_renderer.h"
-#include "render/viewport_manager.h"
-#include "ui/manager.h"
-#include "ui/service.h"
-#include "ui/state_manager.h"
 
 #ifdef PLATFORM_DESKTOP
 #include "platform/desktop/desktop_window_manager.h"
@@ -42,6 +25,8 @@
 #include "IconsFontAwesome7.h"
 #include "boost/di.hpp"
 
+#include <format>
+
 namespace gs
 {
 #ifdef PLATFORM_DESKTOP
@@ -49,18 +34,6 @@ constexpr int kGlslVersion = 330;
 #else
 constexpr int kGlslVersion = 100;
 #endif
-
-template <typename Implementation>
-constexpr auto bind()
-{
-	return boost::di::bind<Implementation>.in(boost::di::singleton);
-}
-
-template <typename Interface, typename Impl>
-constexpr auto bind()
-{
-	return boost::di::bind<Interface>.template to<Impl>().in(boost::di::singleton);
-}
 
 inline Settings createDefaultSettings()
 {
@@ -190,56 +163,6 @@ inline Settings createDefaultSettings()
 /** @brief Dependency injection */
 namespace di
 {
-inline auto getCoreContext()
-{
-	return boost::di::make_injector(bind<Settings>(),
-									bind<Application>(),
-									bind<ecs::Registry>(),
-									bind<IInputManager, InputManager>(),
-									bind<IResourceManager, ResourceManager>(),
-									bind<ICameraService, CameraService>(),
-									bind<ICameraControllerService, CameraControllerService>(),
-									bind<ISceneService, SceneService>(),
-									bind<IJobManager, JobManager>(),
-									bind<ILogManager, LogManager>());
-}
-
-inline auto getAnimationContext()
-{
-	return boost::di::make_injector(bind<animation::IManager, animation::Manager>(),
-									bind<animation::IService, animation::Service>(),
-									bind<animation::IPlayerManager, animation::PlayerManager>());
-}
-
-inline auto getUIContext()
-{
-	return boost::di::make_injector(bind<IUIManager, UIManager>(),
-									bind<IUIStateManager, UIStateManager>(),
-									bind<IUIService, UIService>());
-}
-
-inline auto getInteractionContext()
-{
-	return boost::di::make_injector(bind<IInteractionService, InteractionService>(),
-									bind<ITranslateGizmoUpdateService, TranslateGizmoUpdateService>(),
-									bind<ITranslateGizmoRenderService, TranslateGizmoRenderService>());
-}
-
-inline auto getFeatureContext()
-{
-	return boost::di::make_injector(bind<ICameraIdleRotationManager, CameraIdleRotationAnimationManager>(),
-									bind<IOrthoProjectionViewManager, OrthoProjectionViewManager>());
-}
-
-inline auto getRenderContext()
-{
-	return boost::di::make_injector(bind<render::ISceneRenderer, render::SceneRenderer>(),
-									bind<render::IFrustumDrawService, render::FrustumDrawService>(),
-									bind<render::IGraphicsDevice, render::GraphicsDevice>(),
-									bind<render::IMeshInstancedDrawService, render::MeshInstancedDrawService>(),
-									bind<render::IViewportManager, render::ViewportManager>());
-}
-
 inline auto getPlatformContext()
 {
 	return boost::di::make_injector(
