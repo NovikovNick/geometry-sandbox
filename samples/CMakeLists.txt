@@ -9,5 +9,6 @@ if(NOT EMSCRIPTEN)
 add_subdirectory ("quaternion")
 add_subdirectory ("meshes")
 add_subdirectory ("boids")
+add_subdirectory ("triangulation")
 
 endif()
