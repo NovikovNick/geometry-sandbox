@@ -20,7 +20,7 @@ ReversableAnimation Service::createHoverPointAnimation(entt::entity entity)
 	using namespace animation::dsl;
 
 	const auto& color		 = registry_->get<ecs::component::MainColor>(entity);
-	const Color hoveredColor = Color::cian();
+	const Color hoveredColor = Color::cyan();
 
 	// it looks like a clang-tidy bug to expect keyframes as const variable. Need to investigate it properly
 	KeyframeCollection keyframes;  // NOLINT(misc-const-correctness)

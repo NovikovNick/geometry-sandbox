@@ -32,7 +32,7 @@
 - `uv run ./scripts/cli.py server` deploys on localhost:8000
 - `uv run ./scripts/cli.py build --preset linux-debug` compiles with the default CMake generator
 - `uv run ./scripts/cli.py codestyle --preset linux-debug` compiles with clang-tidy enabled
-- `uv run ./scripts/cli.py concat . -o /tmp/geometry-sandbox.txt` collects the project sources into one text file
+- `uv run ./scripts/cli.py concat . -o /tmp/geometry-sandbox.txt --include src samples/forming` collects the project sources into one text file
 
 Check preset in `CMakePresets.json`
 
@@ -52,3 +52,17 @@ Docs are generated via [Doxygen](https://www.doxygen.nl/) from source file comme
 ## ⚖ License
  
 Geometry Sandbox is licensed under the MIT license.
+
+
+- Отображение Point3D.
+- Отображение Curve3D.
+- Отображение параметрических поверхностей.
+- Отображение TriangleMesh.
+- Отображение нормалей.
+Этап 2. Топология B-Rep
+- Vertex.
+- Edge.
+- Wire.
+- Face.
+- Shell.
+- Solid.

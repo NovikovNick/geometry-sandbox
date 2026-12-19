@@ -11,7 +11,8 @@ add_library(${PROJECT_NAME}-core STATIC
     "core/input_manager_raylib.cpp"
     "core/job_manager.cpp"
 
-    "render/scene_renderer.cpp"
+    "render/scene_default_renderer.cpp"
+    "render/scene_multicamera_renderer.cpp"
     "render/mesh_instanced_draw_service.cpp"
     "render/frustum_draw_service.cpp"
     "render/viewport_manager.cpp"

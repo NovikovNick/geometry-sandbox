@@ -1,28 +1,15 @@
-/**
- * @brief curves and splines
- *
- * @todo implement NURBS
- */
-#include "sample.h"
 
+#include "sample.h"
 #include "curve_math.h"
 
-#include "animation/dsl.h"
-#include "animation/handle.h"
-#include "animation/manager.h"
-#include "animation/player_manager.h"
 #include "config/configuration.h"
 #include "core/application.h"
 #include "core/camera_controller_service.h"
 #include "core/ecs.h"
 #include "core/input_manager.h"
-#include "core/math.h"
 #include "core/scene_service.h"
 #include "core/settings.h"
-#include "core/types.h"
 #include "feature/camera_idle_rotation_manager.h"
-#include "interaction/ecs_components.h"
-#include "interaction/service.h"
 #include "render/graphics_device.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
@@ -30,290 +17,409 @@
 
 #include "imgui.h"
 
-#include <array>
-#include <cassert>
+#include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <functional>
+#include <cstdio>
 #include <numbers>
-#include <utility>
 #include <vector>
 
 namespace gs
 {
 namespace
 {
-enum class BezierAlgorithm : std::uint8_t
+
+enum class CurveKind
 {
-	DeCasteljau,
-	Bernshtain,
-	Count
-};
-enum class CameraProjection : std::uint8_t
-{
-	Orthographic,
-	Perspective,
-	Count
+	Bezier,
+	BSpline,
+	NURBS,
+	CatmullRom,
+	Hermite
 };
 
-struct Spline
-{
-	std::vector<Vec3> poles;  // control points
-	std::vector<float> knots;
-	int degree = 3;
-
-	// todo: implement in future:
-	// std::vector<float> weights;
-	// std::vector<int> multiplicities;
-	// bool rational;
-	// bool periodic;
-};
-
-/** @brief Parameters that the user configures through the UI update or dragging scene objects */
 struct Parameters
 {
-	Spline spline;
-	BezierAlgorithm algorithm	= BezierAlgorithm::DeCasteljau;
-	CameraProjection projection = CameraProjection::Perspective;
-	bool showDerivative			= false;
-	bool addPoint				= false;
+	CurveKind kind = CurveKind::NURBS;
 
-	int curveSegemntsCount		= 64;
-	float progress				= 0;
+	std::vector<ecs::Entity> entities;
+
+	std::vector<Vec3> points{{-2.0F, 0.0F, 0.0F}, {-1.0F, 2.0F, 0.0F}, {1.0F, -1.0F, 0.0F}, {2.0F, 1.0F, 0.0F}, {3.0F, 0.0F, 0.0F}};
+
+	std::vector<float> weights{1.0F, 1.0F, 1.0F, 1.0F, 1.0F};
+
+	int degree				  = 4;
+	int segments			  = 32;
+
+	float parameter			  = 0.5F;
+
+	bool isPerspective		  = false;
+	bool showControlPolygon	  = true;
+	bool showFrame			  = true;
+	bool showOsculatingCircle = true;
+	bool showOsculatingPlane  = true;
+
+	float vectorScale		  = 0.6F;
+
+	curves::Spline spline;
 };
 
-/** @brief Identifiers of scene objects related to the camera */
-struct Entities
+void rebuildSpline(Parameters& params)
 {
-	std::vector<ecs::Entity> poles;
-};
+	params.spline.controlPoints = params.points;
 
-/** @brief Recalculate data and update positions after UI update or dragging scene objects */
-void updateScene(Parameters& params, const Entities& entities)
-{
-	auto& ctx			 = di::getContext();
-	auto& sceneService	 = ctx.create<ISceneService&>();
-	auto& uiStateManager = ctx.create<IUIStateManager&>();
+	params.spline.degree		= std::clamp(params.degree, 1, std::max(1, static_cast<int>(params.points.size()) - 1));
 
-	for (int i = 0; i < params.spline.poles.size(); ++i)
-	{
-		sceneService.setPosition(entities.poles[i], params.spline.poles[i]);
-	}
-	// updateCoefficientMonomial(params.poles, params.monomials);
+	params.spline.knots			= curves::makeClampedUniformKnots(params.points.size(), params.spline.degree);
+
+	if (params.kind == CurveKind::NURBS)
+		params.spline.weights = params.weights;
+	else
+		params.spline.weights.clear();
+
+	if (params.spline.weights.size() != params.points.size()) params.spline.weights.assign(params.points.size(), 1.0F);
 }
 
-/** @brief Create scene objecs and define colors, radiuses, font sizes and etc */
-void setupScene(Parameters& params, Entities& entities)
+Vec3 evaluateCurve(const Parameters& params, float u)
 {
-	// NOLINTBEGIN(*-magic-numbers)
-	auto& ctx					  = di::getContext();
-	auto& registry				  = ctx.create<ecs::Registry&>();
-	auto& uiStateManager		  = ctx.create<IUIStateManager&>();
-	auto& sceneService			  = ctx.create<ISceneService&>();
-	auto& renderer				  = ctx.create<render::ISceneRenderer&>();
-	auto& graphic				  = ctx.create<render::IGraphicsDevice&>();
-	auto& cameraService			  = ctx.create<ICameraService&>();
-	auto& cameraControllerService = ctx.create<ICameraControllerService&>();
-	auto& input					  = ctx.create<IInputManager&>();
-	auto& log					  = ctx.create<ILogManager&>();
-	auto& settings				  = ctx.create<Settings&>();
+	const auto& points = params.points;
 
-	constexpr int count			  = 4;
-	constexpr float radius		  = 0.05F;
-	constexpr Color color		  = Color::yellow();
+	if (points.empty()) return Vec3::Zero();
 
-	settings.showCursorRay		  = false;
+	switch (params.kind)
+	{
+		case CurveKind::Bezier: return curves::evaluateBezier(points, u);
 
-	Camera& camera				  = uiStateManager.getState().cameras[0];
-	camera.position				  = Vec3{2, 2, 5};
-	cameraService.lookAt(camera, Vec3{2, 2, 0});
+		case CurveKind::BSpline:
+		case CurveKind::NURBS:
+		{
+			const float knotU = params.spline.domainStart() + u * (params.spline.domainEnd() - params.spline.domainStart());
 
-	input.onPress(InputKey::MouseLeft,
-				  [&]()
-				  {
-					  if (!params.addPoint)
-					  {
-						  return;
-					  }
+			return curves::evaluateSpline(params.spline, knotU);
+		}
 
-					  params.addPoint				  = params.spline.poles.size() < 3;
+		case CurveKind::Hermite:
+		{
+			if (points.size() < 2) return points.front();
 
-					  const Ray mouseRay			  = cameraService.getScreenToWorldRay(input.getCursorScreenPosition(), camera);
-					  const Intersection intersection = intersect(mouseRay, Plane{Vec3{0, 0, 1}, 0.0F});
-					  const Vec3 newPoint			  = intersection.point;
-					  const std::size_t idx			  = params.spline.poles.size();
+			return curves::evaluateHermite(points[0],
+										   (points[1] - points[0]) * 1.5F,
+										   points.back(),
+										   (points.back() - points[points.size() - 2]) * 1.5F,
+										   u);
+		}
 
-					  params.spline.poles.push_back(newPoint);
+		case CurveKind::CatmullRom:
+		{
+			if (points.size() < 4) return curves::evaluateBezier(points, u);
 
-					  const ecs::Entity id = sceneService.addPoint({.position = newPoint, .color = color, .radius = radius});
-					  entities.poles.push_back(id);
-					  registry.emplace_or_replace<ecs::component::SphereCollider>(id, .1F);
-					  registry.emplace_or_replace<ecs::component::OnTranslateCallback>(id,
-																					   [&, idx](Vec3 position)
-																					   {
-																						   params.spline.poles[idx] = position;
-																						   updateScene(params, entities);
-																					   });
+			const float x = u * static_cast<float>(points.size() - 3);
 
-					  log.log("added new point at {}, {}, {}", newPoint.x(), newPoint.y(), newPoint.z());
-				  });
+			const int i	  = std::min(static_cast<int>(x), static_cast<int>(points.size()) - 4);
 
-	params.showDerivative = false;
-	params.algorithm	  = BezierAlgorithm::DeCasteljau;
-	params.projection	  = CameraProjection::Orthographic;
+			return curves::evaluateCatmullRom(points[i], points[i + 1], points[i + 2], points[i + 3], x - static_cast<float>(i));
+		}
+	}
+
+	return Vec3::Zero();
+}
+
+void setupScene(Parameters& params)
+{
+	auto& ctx			   = di::getContext();
+	auto& uiState		   = ctx.create<IUIStateManager&>();
+	auto& renderer		   = ctx.create<render::ISceneRenderer&>();
+	auto& graphic		   = ctx.create<render::IGraphicsDevice&>();
+	auto& settings		   = ctx.create<Settings&>();
+	auto& cameraService	   = ctx.create<ICameraService&>();
+	auto& cameraController = ctx.create<ICameraControllerService&>();
+
+	auto& camera		   = uiState.getState().cameras[0];
+
+	camera.position		   = Vec3{2.0F, 2.0F, 10.0F};
+
+	cameraService.lookAt(camera, Vec3{2.0F, 2.0F, 0.0F});
+
+	settings.showCursorRay = false;
+
+	rebuildSpline(params);
 
 	renderer.onRender(
 		[&]
 		{
-			auto drawCircle = [&](const Vec3& center, const float radius, const Color color, const float thickness)
+			camera.perspective = params.isPerspective;
+			camera.fovY		   = params.isPerspective ? 60.0F : 150.0F;
+			cameraController.setControllerType(params.isPerspective ? CameraControllerType::Free : CameraControllerType::Orbit);
+
+			const float thickness = settings.lineThickness;
+
+			const float arrowSize = settings.gizmoArrowSize;
+
+			// Control polygon
+			if (params.showControlPolygon && params.points.size() > 1)
 			{
-				if (params.showDerivative)
+				for (std::size_t i = 1; i < params.points.size(); ++i)
 				{
-					Vec3 prevPoint{radius, 0, 0};
-					for (int j = 0; j <= params.curveSegemntsCount; ++j)
-					{
-						const float t	 = static_cast<float>(j) / params.curveSegemntsCount;
-						const float t2Pi = 2 * std::numbers::pi * t;
-						Vec3 currPoint	 = Vec3{std::cos(t2Pi), std::sin(t2Pi), 0} * radius;
-
-						graphic.drawLine(center + prevPoint, center + currPoint, thickness, color);
-
-						prevPoint = currPoint;
-					}
+					graphic.drawLine(params.points[i - 1], params.points[i], thickness * 0.5F, Color::gray());
 				}
-			};
-
-			Camera& cam = uiStateManager.getState().cameras[0];
-
-			if (params.projection == CameraProjection::Orthographic)
-			{
-				camera.perspective = false;
-				camera.fovY		   = 140.0F;
-				cameraControllerService.setControllerType(CameraControllerType::Orbit);
-				settings.showControlRotation = false;
-			}
-			else
-			{
-
-				camera.perspective = true;
-				camera.fovY		   = 55.0F;
-				cameraControllerService.setControllerType(CameraControllerType::Free);
-				settings.showControlRotation = true;
 			}
 
-			const float controlThickness = settings.lineThickness / 2;
-			const float arrowSize		 = settings.gizmoArrowSize;
+			// Curve
+			Vec3 previous = evaluateCurve(params, 0.0F);
 
-			for (int i = 0; (i + params.spline.degree) < params.spline.poles.size(); i += params.spline.degree)
+			for (int i = 1; i <= params.segments; ++i)
 			{
+				const float u	   = static_cast<float>(i) / params.segments;
 
-				const std::span range{params.spline.poles.data() + i, static_cast<std::size_t>(params.spline.degree + 1)};
+				const Vec3 current = evaluateCurve(params, u);
 
-				const auto [_, a, b, c] = polinomialCoefficients(range);
+				graphic.drawLine(previous, current, thickness, Color::white());
 
-				Vec3 prevPoint			= range[0];
-				for (int j = 1; j <= params.curveSegemntsCount; ++j)
+				previous = current;
+			}
+
+			// Current parameter point
+			const float u		 = std::clamp(params.parameter, 0.001F, 0.999F);
+
+			const auto evaluator = [&](float x) { return evaluateCurve(params, std::clamp(x, 0.0F, 1.0F)); };
+
+			const auto sample	 = curves::sampleNumerically(evaluator, u, 0.0F, 1.0F);
+
+			const auto frame	 = curves::differentialFrame(sample);
+
+			graphic.drawPoint(sample.position, Color::yellow(), 0.09F);
+
+			if (!params.showFrame || !frame.regular) return;
+
+			// Tangent T
+			graphic.drawArrow(sample.position,
+							  sample.position + frame.tangent * params.vectorScale,
+							  thickness,
+							  Color::yellow(),
+							  arrowSize);
+
+			if (frame.definedNormal)
+			{
+				// Normal N
+				graphic.drawArrow(sample.position,
+								  sample.position + frame.normal * params.vectorScale,
+								  thickness,
+								  Color::green(),
+								  arrowSize);
+
+				// Binormal B
+				graphic.drawArrow(sample.position,
+								  sample.position + frame.binormal * params.vectorScale,
+								  thickness,
+								  Color::red(),
+								  arrowSize);
+			}
+
+			// Osculating circle
+			if (params.showOsculatingCircle && frame.definedNormal && std::isfinite(frame.radiusOfCurvature) &&
+				frame.radiusOfCurvature < 1000.0F)
+			{
+				const Vec3 center = frame.osculatingCenter;
+
+				const Vec3 n	  = frame.normal;
+
+				const Vec3 t	  = frame.tangent;
+
+				Vec3 last		  = center + n * frame.radiusOfCurvature;
+
+				for (int i = 1; i <= 64; ++i)
 				{
-					const float t = static_cast<float>(j) / params.curveSegemntsCount;
+					const float angle  = 2.0F * std::numbers::pi_v<float> * static_cast<float>(i) / 64.0F;
 
-					// const Vec3 currPoint = evalBezierByBernstein(range, t);
-					// const Vec3 currPoint = evalBezierByDeCasteljau(range, t);
-					const Vec3 currPoint = evalBezierByPolinomialCoefficients(range, t);
+					const Vec3 current = center + frame.radiusOfCurvature * (n * std::cos(angle) + t * std::sin(angle));
 
-					graphic.drawLine(prevPoint, currPoint, controlThickness, Color::white());
+					graphic.drawLine(last, current, thickness * 0.65F, Color::cyan());
 
-					prevPoint = currPoint;
+					last = current;
 				}
 
-				if (params.showDerivative)
-				{
-					const float t					  = params.progress;
-					const Vec3 d0					  = evalBezierByDeCasteljau(range, t);	// point on curve
-					const Vec3 d1					  = a + 2 * b * t + 3 * c * t * t;		// tangent
-					const Vec3 d2					  = 2 * b + 6 * c * t;
-					const Vec3 d3					  = 6 * c;
+				graphic.drawLine(sample.position, center, thickness * 0.6F, Color::cyan());
+			}
 
-					const float curvatory			  = d1.cross(d2).norm() / std::pow(d1.norm(), 3);
-					const Vec3 normal				  = rotateVector(d1, Vec3::UnitZ(), degToRad(90.0F)).normalized();
-					const Vec3 binormal				  = d1.cross(normal).normalized();
+			// Osculating plane
+			if (params.showOsculatingPlane && frame.definedNormal)
+			{
+				const float r = 0.45F;
 
-					const float curvatoryCircleRadius = 1.0F / curvatory;
-					const Vec3 curvatoryCircleCenter  = normal * curvatoryCircleRadius;
+				const Vec3 a  = sample.position - frame.tangent * r - frame.normal * r;
 
-					graphic.drawLine(d0, d0 + curvatoryCircleCenter, controlThickness, Color::white());
-					drawCircle(d0 + curvatoryCircleCenter, curvatoryCircleRadius, Color::white(), controlThickness);
+				const Vec3 b  = sample.position + frame.tangent * r - frame.normal * r;
 
-					graphic.drawArrow(d0, d0 + d1, controlThickness, Color::yellow(), arrowSize);
-					graphic.drawArrow(d0, d0 + binormal, controlThickness, Color::red(), arrowSize);
-				}
+				const Vec3 c  = sample.position + frame.tangent * r + frame.normal * r;
+
+				const Vec3 d  = sample.position - frame.tangent * r + frame.normal * r;
+
+				graphic.drawLine(a, b, thickness, Color::blue());
+				graphic.drawLine(b, c, thickness, Color::blue());
+				graphic.drawLine(c, d, thickness, Color::blue());
+				graphic.drawLine(d, a, thickness, Color::blue());
 			}
 		});
-
-	// NOLINTEND(*-magic-numbers)
 }
 
-void setupUI(Parameters& params, const Entities& entities)
+void setupInteractionLogic(Parameters& params)
 {
-	auto& ctx				= di::getContext();
-	auto& uiStateManager	= ctx.create<IUIStateManager&>();
-	auto& uiManager			= ctx.create<IUIManager&>();
-	auto& settings			= ctx.create<Settings&>();
-	auto& input				= ctx.create<IInputManager&>();
-	auto& controllerService = ctx.create<ICameraControllerService&>();
+	auto& ctx							   = di::getContext();
+	auto& registry						   = ctx.create<ecs::Registry&>();
+	auto& sceneService					   = ctx.create<ISceneService&>();
+
+	constexpr float kObjectCollisionRadius = 0.05F;
+
+	for (int i = 0; i < params.points.size(); ++i)
+	{
+		const auto entity = registry.create();
+		registry.emplace<ecs::component::Radius>(entity, kObjectCollisionRadius);
+		registry.emplace<ecs::component::MainColor>(entity, Color::yellow());
+		registry.emplace<ecs::component::Position>(entity, params.points[i]);
+
+		registry.emplace<ecs::component::SphereCollider>(entity, kObjectCollisionRadius);
+
+		registry.emplace<ecs::component::OnTranslateCallback>(entity,
+															  [&, entity, i](Vec3 position)
+															  {
+																  params.points[i] = position;
+																  sceneService.setPosition(entity, position);
+
+																  rebuildSpline(params);
+															  });
+
+		params.entities.push_back(entity);
+	}
+}
+
+void setupUI(Parameters& params)
+{
+	auto& uiManager = di::getContext().create<IUIManager&>();
 
 	uiManager.onDetailsViewDraw(
-		[&]()
+		[&]
 		{
-			const float sceneSize = settings.grid.gridSize;
+			bool changed = false;
 
-			ui::State& ui		  = uiStateManager.getState();
-			gs::Camera& camera	  = ui.cameras.back();
-
-			bool changed		  = false;
-
-			drawCombo("Projection", params.projection, "2D", "3D");
-
-			changed |= drawCombo("BezierAlgorithm", params.algorithm, "de Casteljau", "Bernshtain");
-
-			ImGui::Checkbox("Show derivative", &params.showDerivative);
-			ImGui::Checkbox("Add point", &params.addPoint);
-
-			ImGui::SliderInt("Segments count", &params.curveSegemntsCount, 1, 128);
-			ImGui::SliderFloat("Progress", &params.progress, 0.0F, 1.0F);
-
-			if (changed)
 			{
-				updateScene(params, entities);
-			};
+				static const char* names[] = {"Bezier", "B-spline", "NURBS", "Catmull-Rom", "Hermite"};
+				int kind				   = static_cast<int>(params.kind);
+				if (ImGui::Combo("Curve type", &kind, names, 5))
+				{
+					params.kind = static_cast<CurveKind>(kind);
+
+					changed		= true;
+				}
+			}
+
+			{
+				static const char* names[] = {"2d", "3d"};
+				int kind				   = static_cast<int>(params.isPerspective);
+				if (ImGui::Combo("Projection", &kind, names, 2))
+				{
+					params.isPerspective = static_cast<bool>(kind);
+					changed				 = true;
+				}
+			}
+
+			changed |= ImGui::SliderInt("Degree", &params.degree, 1, std::max(1, static_cast<int>(params.points.size()) - 1));
+
+			changed |= ImGui::SliderInt("Segments", &params.segments, 8, 256);
+
+			changed |= ImGui::SliderFloat("Parameter", &params.parameter, 0.0F, 1.0F);
+
+			ImGui::Checkbox("Control polygon", &params.showControlPolygon);
+
+			ImGui::Checkbox("Differential frame", &params.showFrame);
+
+			ImGui::Checkbox("Osculating circle", &params.showOsculatingCircle);
+
+			ImGui::Checkbox("Osculating plane", &params.showOsculatingPlane);
+
+			ImGui::SliderFloat("Vector scale", &params.vectorScale, 0.05F, 2.0F);
+
+			if (params.kind == CurveKind::NURBS)
+			{
+				ImGui::Separator();
+
+				ImGui::TextWrapped("NURBS: positive weights control "
+								   "the influence of control points.");
+
+				for (std::size_t i = 0; i < params.weights.size(); ++i)
+				{
+					char label[32];
+
+					std::snprintf(label, sizeof(label), "Weight %zu", i);
+
+					changed |= ImGui::SliderFloat(label, &params.weights[i], 0.05F, 5.0F);
+				}
+			}
+
+			rebuildSpline(params);
+
+			try
+			{
+				const auto evaluator = [&](float u) { return evaluateCurve(params, u); };
+
+				const auto sample	 = curves::sampleNumerically(evaluator, params.parameter, 0.0F, 1.0F);
+
+				const auto frame	 = curves::differentialFrame(sample);
+
+				ImGui::Separator();
+
+				ImGui::Text("Speed |C'|: %.5f", frame.speed);
+
+				ImGui::Text("Curvature kappa: %.5f", frame.curvature);
+
+				ImGui::Text("Torsion tau: %.5f", frame.torsion);
+
+				if (std::isfinite(frame.radiusOfCurvature))
+				{
+					ImGui::Text("Radius 1/kappa: %.5f", frame.radiusOfCurvature);
+				}
+				else
+				{
+					ImGui::TextUnformatted("Radius: infinity / undefined");
+				}
+			}
+			catch (const std::exception& e)
+			{
+				ImGui::Text("Curve error: %s", e.what());
+			}
+
+			if (changed) rebuildSpline(params);
 		});
 }
 
 Application& getApp()
 {
-	static auto instance = di::getContext().create<Application>();
-	return instance;
+	static auto app = di::getContext().create<Application>();
+
+	return app;
 }
+
 }  // namespace
 
 void init()
 {
-	static Entities entities;
 	static Parameters params;
 
-	setupScene(params, entities);
-	setupUI(params, entities);
-
-	updateScene(params, entities);
+	setupScene(params);
+	setupInteractionLogic(params);
+	setupUI(params);
 }
 
 void drawNextFrame()
 {
-	static Timepoint prev		= Clock::now();
-	const Timepoint now			= Clock::now();
-	const Nanoseconds timeDelta = now - prev;
-	prev						= now;
+	static Timepoint previous = Clock::now();
 
-	getApp().drawNextFrame(timeDelta);
+	const Timepoint now		  = Clock::now();
+
+	const Nanoseconds dt	  = now - previous;
+
+	previous				  = now;
+
+	getApp().drawNextFrame(dt);
 }
 
 void startInfiniteLoop()

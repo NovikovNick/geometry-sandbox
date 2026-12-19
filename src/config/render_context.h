@@ -9,6 +9,7 @@
 #include "render/frustum_draw_service.h"
 #include "render/graphics_device.h"
 #include "render/mesh_instanced_draw_service.h"
+#include "render/scene_default_renderer.h"
 #include "render/scene_renderer.h"
 #include "render/viewport_manager.h"
 

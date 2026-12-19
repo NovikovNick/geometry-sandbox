@@ -12,7 +12,7 @@ The domain-specific language enables expressive animation definitions with compi
 using namespace animation::dsl;
 
 KeyframeCollection keyframes;
-keyframes += keyframe(0s) | accessor::point(entity) / point::color << Color::cian();
+keyframes += keyframe(0s) | accessor::point(entity) / point::color << Color::cyan();
 keyframes += keyframe(300ms) | accessor::point(entity) / point::color << Color::magenta();
 ```
 

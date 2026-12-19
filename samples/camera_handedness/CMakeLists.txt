@@ -1,1 +1,1 @@
-add_sample(camera-handedness)
+add_sample(camera-handedness src/sample_context.h)

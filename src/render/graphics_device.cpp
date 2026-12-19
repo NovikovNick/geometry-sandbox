@@ -323,6 +323,11 @@ void GraphicsDevice::drawSphereWires(const Vec3& position, const Color& color, f
 	DrawSphereWires(convert(position), radius, kSphereRings, kSphereSlices, convert(color));
 }
 
+void GraphicsDevice::drawPoint(const Vec3& position, const Color& color, float size) const
+{
+	DrawSphere(convert(position), size, convert(color));
+}
+
 void GraphicsDevice::drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const
 {
 	const auto tint = convert(color);

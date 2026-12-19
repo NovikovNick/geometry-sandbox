@@ -1,4 +1,4 @@
-#include "render/scene_renderer.h"
+#include "render/scene_multicamera_renderer.h"
 
 #include "core/base_app_component.h"
 #include "core/ecs.h"
@@ -27,18 +27,18 @@
 
 namespace gs::render
 {
-SceneRenderer::SceneRenderer(const std::shared_ptr<Settings>& settings,
-							 const std::shared_ptr<ILogManager>& log,
-							 const std::shared_ptr<ecs::Registry>& registry,
-							 const std::shared_ptr<IResourceManager>& resourceManager,
-							 const std::shared_ptr<IUIManager>& uiManager,
-							 const std::shared_ptr<IUIStateManager>& uiStateManager,
-							 const std::shared_ptr<ITranslateGizmoRenderService>& translateGizmoRenderer,
-							 const std::shared_ptr<IGraphicsDevice>& graphic,
-							 const std::shared_ptr<IViewportManager>& viewportManager,
-							 const std::shared_ptr<IMeshInstancedDrawService>& meshInstancing,
-							 const std::shared_ptr<IFrustumDrawService>& frustumDrawer,
-							 const std::shared_ptr<IJobManager>& jobManager)
+SceneMultiCameraRenderer::SceneMultiCameraRenderer(const std::shared_ptr<Settings>& settings,
+												   const std::shared_ptr<ILogManager>& log,
+												   const std::shared_ptr<ecs::Registry>& registry,
+												   const std::shared_ptr<IResourceManager>& resourceManager,
+												   const std::shared_ptr<IUIManager>& uiManager,
+												   const std::shared_ptr<IUIStateManager>& uiStateManager,
+												   const std::shared_ptr<ITranslateGizmoRenderService>& translateGizmoRenderer,
+												   const std::shared_ptr<IGraphicsDevice>& graphic,
+												   const std::shared_ptr<IViewportManager>& viewportManager,
+												   const std::shared_ptr<IMeshInstancedDrawService>& meshInstancing,
+												   const std::shared_ptr<IFrustumDrawService>& frustumDrawer,
+												   const std::shared_ptr<IJobManager>& jobManager)
 	: BaseAppComponent(settings, log),					//
 	  registry_(registry),								//
 	  resourceManager_(resourceManager),				//
@@ -63,7 +63,7 @@ SceneRenderer::SceneRenderer(const std::shared_ptr<Settings>& settings,
 		});
 }
 
-void SceneRenderer::render()
+void SceneMultiCameraRenderer::render()
 {
 	const Timepoint measurementStart = Clock::now();
 
@@ -170,7 +170,7 @@ void SceneRenderer::render()
 	}
 }
 
-void SceneRenderer::updateCursorType()
+void SceneMultiCameraRenderer::updateCursorType()
 {
 	switch (uiStateManager_->getState().cursorType)
 	{
@@ -179,7 +179,7 @@ void SceneRenderer::updateCursorType()
 	}
 }
 
-void SceneRenderer::updateViewports()
+void SceneMultiCameraRenderer::updateViewports()
 {
 	const ui::State& ui = uiStateManager_->getState();
 	for (std::size_t i = 0; i < ui.cameras.size(); ++i)
@@ -207,7 +207,7 @@ void SceneRenderer::updateViewports()
 	}
 }
 
-void SceneRenderer::debug()
+void SceneMultiCameraRenderer::debug()
 {
 	ui::State& ui = uiStateManager_->getState();
 	if (settings_->showPerformance)
@@ -230,7 +230,7 @@ void SceneRenderer::debug()
 	}
 }
 
-void SceneRenderer::drawScene(const Camera& camera)
+void SceneMultiCameraRenderer::drawScene(const Camera& camera)
 {
 	graphic_->drawAxesGrid(camera.upAxis, settings_->grid);
 

@@ -48,6 +48,7 @@ class IGraphicsDevice
 
 	virtual void drawSphereWires(const Vec3& position, const Color&, float radius) const								  = 0;
 
+	virtual void drawPoint(const Vec3& position, const Color&, float size) const										  = 0;
 	virtual void drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const			  = 0;
 	virtual void drawBoundingBox(const Vec3& min, const Vec3& max, const Color&) const									  = 0;
 	virtual void drawModel(ResourceId, const Vec3& position, float scale) const											  = 0;
@@ -95,6 +96,7 @@ class GraphicsDevice : public BaseService, public IGraphicsDevice
 	virtual void drawAxesGrid(Axis up, const scene::Grid2D&) const override;
 
 	virtual void drawSphereWires(const Vec3& position, const Color&, float radius) const override;
+	virtual void drawPoint(const Vec3& position, const Color&, float size) const override;
 	virtual void drawQuad(const Vec3& a, const Vec3& b, const Vec3& c, const Vec3& d, const Color& color) const override;
 	virtual void drawBoundingBox(const Vec3& min, const Vec3& max, const Color&) const override;
 	virtual void drawModel(ResourceId, const Vec3& position, float scale) const override;

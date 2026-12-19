@@ -50,7 +50,7 @@ struct Color
 	constexpr static Color red(float alpha = 255) { return Color{230, 41, 55, alpha}; }
 	constexpr static Color yellow(float alpha = 255) { return Color{253, 249, 0, alpha}; }
 	constexpr static Color green(float alpha = 255) { return Color{0, 228, 48, alpha}; }
-	constexpr static Color cian(float alpha = 255) { return Color{0, 255, 255, alpha}; }
+	constexpr static Color cyan(float alpha = 255) { return Color{0, 255, 255, alpha}; }
 	constexpr static Color blue(float alpha = 255) { return Color{0, 121, 241, alpha}; }
 	constexpr static Color magenta(float alpha = 255) { return Color{255, 0, 255, alpha}; }
 
@@ -352,6 +352,9 @@ struct State
 	Button leftButton;
 	Button backwardButton;
 	Button rightButton;
+
+	Camera& getActiveCamera() { return cameras[activeCameraIndex]; }
+	const Camera& getActiveCamera() const { return cameras[activeCameraIndex]; }
 };
 }  // namespace ui
 }  // namespace gs

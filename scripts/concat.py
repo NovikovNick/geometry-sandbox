@@ -33,13 +33,28 @@ def print_tree(
     root: Path,
     prefix: str = "",
     exclude: set[str] | None = None,
+    include: set[str] | None = None,
+    base: Path | None = None,
 ):
     exclude = exclude or set()
+    include = include or set()
+    base = base or root
+    base = base.resolve()
+    root = root.resolve()
 
     entries = sorted(
         (
             path for path in root.iterdir()
             if path.name not in exclude
+            and (
+                not include
+                or any(
+                    included == path.relative_to(base).as_posix()
+                    or included.startswith(path.relative_to(base).as_posix() + "/")
+                    or path.relative_to(base).as_posix().startswith(included + "/")
+                    for included in include
+                )
+            )
         ),
         key=lambda path: (path.is_file(), path.name.lower())
     )
@@ -59,7 +74,9 @@ def print_tree(
                 print_tree(
                     path,
                     prefix + extension,
-                    exclude
+                    exclude,
+                    include,
+                    base
                 )
             )
 
@@ -70,18 +87,28 @@ def collect_files(
     root: Path,
     extensions: set[str],
     excluded_dirs: set[str],
+    include: set[str] | None = None,
 ):
     files = []
+    include = include or set()
 
     for path in root.rglob("*"):
         if not path.is_file():
             continue
 
         relative_path = path.relative_to(root)
+        relative = relative_path.as_posix()
 
         if any(
             part in excluded_dirs
             for part in relative_path.parts
+        ):
+            continue
+
+        if include and not any(
+            relative == included
+            or relative.startswith(included.rstrip("/") + "/")
+            for included in include
         ):
             continue
 
@@ -112,6 +139,17 @@ def concat(args):
     }
 
     excluded_dirs = set(args.exclude)
+    include = set()
+    for path in args.include:
+        candidate = Path(path)
+        if candidate.is_absolute():
+            try:
+                candidate = candidate.resolve().relative_to(root)
+            except ValueError:
+                continue
+        normalized = candidate.as_posix().strip("/")
+        if normalized and normalized != ".":
+            include.add(normalized)
 
     output_file = (
         args.output.resolve()
@@ -123,14 +161,16 @@ def concat(args):
     tree_lines.extend(
         print_tree(
             root,
-            exclude=excluded_dirs
+            exclude=excluded_dirs,
+            include=include
         )
     )
 
     files = collect_files(
         root,
         extensions,
-        excluded_dirs
+        excluded_dirs,
+        include
     )
 
     source_lines = []
@@ -197,6 +237,13 @@ def add_concat_arguments(parser):
         nargs="*",
         default=sorted(DEFAULT_EXCLUDED_DIRS),
         help="Directories or files to exclude"
+    )
+
+    parser.add_argument(
+        "--include",
+        nargs="+",
+        default=[],
+        help="Only include these directories or files"
     )
 
     parser.add_argument(

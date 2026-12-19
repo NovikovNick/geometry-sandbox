@@ -13,7 +13,6 @@
 #include "animation/player_manager.h"
 #include "animation/service.h"
 #include "animation/types.h"
-#include "config/configuration.h"
 #include "core/application.h"
 #include "core/ecs.h"
 #include "core/math.h"
@@ -23,6 +22,7 @@
 #include "feature/camera_idle_rotation_manager.h"
 #include "interaction/ecs_components.h"
 #include "interaction/service.h"
+#include "sample_context.h"
 #include "ui/manager.h"
 #include "ui/state_manager.h"
 #include "ui/ui.h"
@@ -71,7 +71,7 @@ struct Entities
 void setupScene(Parameters& params, Entities& entities)
 {
 	// NOLINTBEGIN(*-magic-numbers)
-	auto& ctx			 = di::getContext();
+	auto& ctx			 = getSampleContext();
 	auto& sceneService	 = ctx.create<ISceneService&>();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
 	auto& settings		 = ctx.create<Settings&>();
@@ -109,28 +109,28 @@ void setupScene(Parameters& params, Entities& entities)
 											   .scale	   = 1.0F,
 											   .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/camera.glb")});
 
-	entities.target	  = sceneService.addModel({.position   = Vec3::Zero(),
-											   .origin	   = Vec3{0.2F, 0.0F, 0.0F},
-											   .scale	   = 1.0F,
-											   .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/little_duck.glb")});
+	entities.target = sceneService.addModel({.position	 = Vec3::Zero(),
+											 .origin	 = Vec3{0.2F, 0.0F, 0.0F},
+											 .scale		 = 1.0F,
+											 .resourceId = resources.loadResourceAsync(ResourceType::Mesh, "models/little_duck.glb")});
 
-	entities.a		  = sceneService.addVector({.color	   = Color::red(),	//
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.b		  = sceneService.addVector({.color	   = Color::green(),  //
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.c		  = sceneService.addVector({.color	   = Color::blue(),	 //
-												.thickness = settings.lineThickness,
-												.arrowSize = settings.gizmoArrowSize});
-	entities.origin	  = sceneService.addPoint({.color = Color::white(), .radius = 0.08F});
+	entities.a		= sceneService.addVector({.color	 = Color::red(),  //
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.b		= sceneService.addVector({.color	 = Color::green(),	//
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.c		= sceneService.addVector({.color	 = Color::blue(),  //
+											  .thickness = settings.lineThickness,
+											  .arrowSize = settings.gizmoArrowSize});
+	entities.origin = sceneService.addPoint({.color = Color::white(), .radius = 0.08F});
 	// NOLINTEND(*-magic-numbers)
 }
 
 /** @brief Recalculate data and update positions after UI update or dragging scene objects */
 void updateScene(Parameters& params, const Entities& entities)
 {
-	auto& ctx			  = di::getContext();
+	auto& ctx			  = getSampleContext();
 	auto& sceneService	  = ctx.create<ISceneService&>();
 	auto& uiStateManager  = ctx.create<IUIStateManager&>();
 
@@ -164,11 +164,8 @@ void updateScene(Parameters& params, const Entities& entities)
 
 void setupInteractionLogic(Parameters& params, const Entities& entities)
 {
-	auto& ctx							   = di::getContext();
-	auto& sceneService					   = ctx.create<ISceneService&>();
-	auto& uiManager						   = ctx.create<IUIManager&>();
+	auto& ctx							   = getSampleContext();
 	auto& registry						   = ctx.create<ecs::Registry&>();
-	auto& animService					   = ctx.create<animation::IService&>();
 
 	constexpr float kObjectCollisionRadius = 1.0F;
 	constexpr float kCameraCollisionRadius = 0.6F;
@@ -208,7 +205,7 @@ void setupInteractionLogic(Parameters& params, const Entities& entities)
 
 void setupUI(Parameters& params, const Entities& entities)
 {
-	auto& ctx			 = di::getContext();
+	auto& ctx			 = getSampleContext();
 	auto& uiStateManager = ctx.create<IUIStateManager&>();
 	auto& uiManager		 = ctx.create<IUIManager&>();
 	auto& settings		 = ctx.create<Settings&>();
@@ -246,55 +243,55 @@ void setupUI(Parameters& params, const Entities& entities)
 		});
 }
 
-Matrix4x4DTO convert(const Mat4& m)
-{
-	constexpr std::size_t matrixSize = 16;
-	Matrix4x4DTO res{.data = std::vector<float>(matrixSize)};
+// Matrix4x4DTO convert(const Mat4& m)
+// {
+// 	constexpr std::size_t matrixSize = 16;
+// 	Matrix4x4DTO res{.data = std::vector<float>(matrixSize)};
 
-	Eigen::Map<Mat4>(res.data.data()) = m;
+// 	Eigen::Map<Mat4>(res.data.data()) = m;
 
-	return res;
-}
+// 	return res;
+// }
 
 Application& getApp()
 {
-	static auto instance = di::getContext().create<Application>();
+	static auto instance = getSampleContext().create<Application>();
 	return instance;
 }
 }  // namespace
 
-Matrix4x4DTO getModel()
-{
-	auto& ctx			 = di::getContext();
-	auto& uiStateManager = ctx.create<IUIStateManager&>();
-	auto& cameraService	 = ctx.create<ICameraService&>();
+// Matrix4x4DTO getModel()
+// {
+// 	auto& ctx			 = di::getContext();
+// 	auto& uiStateManager = ctx.create<IUIStateManager&>();
+// 	auto& cameraService	 = ctx.create<ICameraService&>();
 
-	const Camera& camera = uiStateManager.getState().cameras.back();
-	const Mat4 view		 = cameraService.getViewMatrix(camera).inverse();
-	return convert(view);
-};
+// 	const Camera& camera = uiStateManager.getState().cameras.back();
+// 	const Mat4 view		 = cameraService.getViewMatrix(camera).inverse();
+// 	return convert(view);
+// };
 
-Matrix4x4DTO getView()
-{
-	auto& ctx			 = di::getContext();
-	auto& uiStateManager = ctx.create<IUIStateManager&>();
-	auto& cameraService	 = ctx.create<ICameraService&>();
+// Matrix4x4DTO getView()
+// {
+// 	auto& ctx			 = di::getContext();
+// 	auto& uiStateManager = ctx.create<IUIStateManager&>();
+// 	auto& cameraService	 = ctx.create<ICameraService&>();
 
-	const Camera& camera = uiStateManager.getState().cameras.back();
-	const Mat4 view		 = cameraService.getViewMatrix(camera);
-	return convert(view);
-};
+// 	const Camera& camera = uiStateManager.getState().cameras.back();
+// 	const Mat4 view		 = cameraService.getViewMatrix(camera);
+// 	return convert(view);
+// };
 
-Matrix4x4DTO getProjection()
-{
-	auto& ctx			  = di::getContext();
-	auto& uiStateManager  = ctx.create<IUIStateManager&>();
-	auto& cameraService	  = ctx.create<ICameraService&>();
+// Matrix4x4DTO getProjection()
+// {
+// 	auto& ctx			  = di::getContext();
+// 	auto& uiStateManager  = ctx.create<IUIStateManager&>();
+// 	auto& cameraService	  = ctx.create<ICameraService&>();
 
-	const Camera& camera  = uiStateManager.getState().cameras.back();
-	const Mat4 projection = cameraService.getProjectionMatrix(camera);
-	return convert(projection);
-};
+// 	const Camera& camera  = uiStateManager.getState().cameras.back();
+// 	const Mat4 projection = cameraService.getProjectionMatrix(camera);
+// 	return convert(projection);
+// };
 
 void init()
 {
