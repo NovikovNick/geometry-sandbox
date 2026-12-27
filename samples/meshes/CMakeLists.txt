@@ -1,1 +1,1 @@
-add_sample(meshes src/glad.h)
+add_sample(meshes src/brep_min.h)

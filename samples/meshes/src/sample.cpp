@@ -1,10 +1,8 @@
 /**
- * @file sample.cpp
  * @brief research meshes in details...
- *
- * @author MetalHeart
  */
 #include "sample.h"
+#include "brep_min.h"
 
 #include "animation/dsl.h"
 #include "animation/handle.h"
@@ -17,6 +15,7 @@
 #include "core/input_manager.h"
 #include "core/job_manager.h"
 #include "core/math.h"
+#include "core/resource_manager.h"
 #include "core/scene_service.h"
 #include "core/types.h"
 #include "feature/camera_idle_rotation_manager.h"
@@ -27,43 +26,228 @@
 #include "ui/state_manager.h"
 #include "ui/ui.h"
 
-#include "glad.h"
-#include "imgui.h"
+#include "raylib.h"
+#include "raymath.h"
 
+#include <algorithm>
 #include <cassert>
 #include <chrono>
-#include <cmath>
-#include <cstddef>
 #include <filesystem>
-#include <fstream>
-#include <functional>
-#include <utility>
-#include <vector>
 
 namespace gs
 {
 namespace
 {
-// tmp begin
-::Vector3 convert(Vec3 src)
+
+void generateSmoothNormals(const std::vector<Vec3>& vertices, const std::vector<unsigned short>& indices, std::vector<Vec3>& normals)
 {
-	return {.x = src.x(), .y = src.y(), .z = src.z()};
+	if (indices.size() % 3 != 0) throw std::runtime_error("Invalid triangle indices");
+
+	normals.assign(vertices.size(), Vec3::Zero());
+
+	// Accumulate face normals into vertex normals
+	for (size_t i = 0; i < indices.size(); i += 3)
+	{
+		int ia = indices[i];
+		int ib = indices[i + 1];
+		int ic = indices[i + 2];
+
+		// assert(ia >= vertices.size() || ib >= vertices.size() || ic >= vertices.size());
+
+		Vec3 a = vertices[ia];
+		Vec3 b = vertices[ib];
+		Vec3 c = vertices[ic];
+
+		// Not normalized: area-weighted normals
+		Vec3 faceNormal = (b - a).cross(c - a);
+
+		normals[ia]		= normals[ia] + faceNormal;
+		normals[ib]		= normals[ib] + faceNormal;
+		normals[ic]		= normals[ic] + faceNormal;
+	}
+
+	for (Vec3& normal : normals)
+	{
+		normal.normalize();
+	}
 }
 
-// tmp end
+Mesh GenerateRaylibMesh(const IndexedGeometry& geometry)
+{
+	if (geometry.vertices.empty() || geometry.indices.empty()) throw std::runtime_error("Empty geometry");
+
+	if (geometry.indices.size() % 3 != 0) throw std::runtime_error("Invalid index count");
+
+	if (geometry.vertices.size() > 65535) throw std::runtime_error("Too many vertices for 16-bit indices");
+
+	std::vector<Vec3> normals;
+
+	generateSmoothNormals(geometry.vertices, geometry.indices, normals);
+
+	Mesh mesh		   = {0};
+
+	mesh.vertexCount   = (int)geometry.vertices.size();
+	mesh.triangleCount = (int)(geometry.indices.size() / 3);
+
+	// Allocate vertex positions
+	mesh.vertices = (float*)MemAlloc(mesh.vertexCount * 3 * sizeof(float));
+
+	// Allocate vertex normals
+	mesh.normals = (float*)MemAlloc(mesh.vertexCount * 3 * sizeof(float));
+
+	// Allocate indices
+	mesh.indices = (unsigned short*)MemAlloc(geometry.indices.size() * sizeof(unsigned short));
+
+	if (!mesh.vertices || !mesh.normals || !mesh.indices) throw std::runtime_error("Mesh allocation failed");
+
+	// Copy positions and normals
+	for (int i = 0; i < mesh.vertexCount; i++)
+	{
+		const Vec3& p			 = geometry.vertices[i];
+		const Vec3& n			 = normals[i];
+
+		mesh.vertices[i * 3 + 0] = p.x();
+		mesh.vertices[i * 3 + 1] = p.y();
+		mesh.vertices[i * 3 + 2] = p.z();
+
+		mesh.normals[i * 3 + 0]	 = n.x();
+		mesh.normals[i * 3 + 1]	 = n.y();
+		mesh.normals[i * 3 + 2]	 = n.z();
+	}
+
+	std::memcpy(mesh.indices, geometry.indices.data(), geometry.indices.size() * sizeof(unsigned short));
+
+	// Upload to GPU
+	UploadMesh(&mesh, false);
+
+	return mesh;
+}
 
 /** @brief Parameters that the user configures through the UI update or dragging scene objects */
 struct Parameters
 {
+	IndexedGeometry geometry;
+	brep::BrepStorage brep;
+	Model model;
 	bool loaded = false;
-	Model model{};
-	ModelAnimation* animations{};
 };
 
-/** @brief Identifiers of scene objects related to the camera */
-struct Entities
+brep::BrepStorage createCube()
 {
-};
+
+	using namespace gs::brep;
+
+	BrepBuilder builder;
+
+	// Geometry: Points
+	Index p0 = builder.addPoint({0, 0, 0});
+	Index p1 = builder.addPoint({1, 0, 0});
+	Index p2 = builder.addPoint({1, 1, 0});
+	Index p3 = builder.addPoint({0, 1, 0});
+
+	Index p4 = builder.addPoint({0, 0, 1});
+	Index p5 = builder.addPoint({1, 0, 1});
+	Index p6 = builder.addPoint({1, 1, 1});
+	Index p7 = builder.addPoint({0, 1, 1});
+
+	// Geometry: Lines
+	Index c0  = builder.addLine({0, 0, 0}, {1, 0, 0});
+	Index c1  = builder.addLine({1, 0, 0}, {1, 1, 0});
+	Index c2  = builder.addLine({1, 1, 0}, {0, 1, 0});
+	Index c3  = builder.addLine({0, 1, 0}, {0, 0, 0});
+
+	Index c4  = builder.addLine({0, 0, 1}, {1, 0, 1});
+	Index c5  = builder.addLine({1, 0, 1}, {1, 1, 1});
+	Index c6  = builder.addLine({1, 1, 1}, {0, 1, 1});
+	Index c7  = builder.addLine({0, 1, 1}, {0, 0, 1});
+
+	Index c8  = builder.addLine({0, 0, 0}, {0, 0, 1});
+	Index c9  = builder.addLine({1, 0, 0}, {1, 0, 1});
+	Index c10 = builder.addLine({1, 1, 0}, {1, 1, 1});
+	Index c11 = builder.addLine({0, 1, 0}, {0, 1, 1});
+
+	// Geometry: Planes
+	Index sBottom = builder.addPlane({0, 0, 0}, {0, 0, -1});
+	Index sTop	  = builder.addPlane({0, 0, 1}, {0, 0, 1});
+	Index sFront  = builder.addPlane({0, 0, 0}, {0, -1, 0});
+	Index sBack	  = builder.addPlane({0, 1, 0}, {0, 1, 0});
+	Index sLeft	  = builder.addPlane({0, 0, 0}, {-1, 0, 0});
+	Index sRight  = builder.addPlane({1, 0, 0}, {1, 0, 0});
+
+	// Topology: Vertices
+	Index v0 = builder.addVertex(p0);
+	Index v1 = builder.addVertex(p1);
+	Index v2 = builder.addVertex(p2);
+	Index v3 = builder.addVertex(p3);
+
+	Index v4 = builder.addVertex(p4);
+	Index v5 = builder.addVertex(p5);
+	Index v6 = builder.addVertex(p6);
+	Index v7 = builder.addVertex(p7);
+
+	// Topology: Edges
+	Index e0  = builder.addEdge(v0, v1, c0);
+	Index e1  = builder.addEdge(v1, v2, c1);
+	Index e2  = builder.addEdge(v2, v3, c2);
+	Index e3  = builder.addEdge(v3, v0, c3);
+
+	Index e4  = builder.addEdge(v4, v5, c4);
+	Index e5  = builder.addEdge(v5, v6, c5);
+	Index e6  = builder.addEdge(v6, v7, c6);
+	Index e7  = builder.addEdge(v7, v4, c7);
+
+	Index e8  = builder.addEdge(v0, v4, c8);
+	Index e9  = builder.addEdge(v1, v5, c9);
+	Index e10 = builder.addEdge(v2, v6, c10);
+	Index e11 = builder.addEdge(v3, v7, c11);
+
+	// Helper: Create Wire
+	auto createWire = [&](std::initializer_list<Index> edges)
+	{
+		Index wire = builder.addWire();
+
+		for (Index edge : edges)
+			builder.addEdgeToWire(wire, edge);
+
+		return wire;
+	};
+
+	// Bottom
+	Index wBottom = createWire({e0, e1, e2, e3});
+
+	// Top
+	Index wTop = createWire({e4, e5, e6, e7});
+
+	// Front
+	Index wFront = createWire({e0, e9, e4, e8});
+
+	// Back
+	Index wBack = createWire({e2, e10, e6, e11});
+
+	// Left
+	Index wLeft = createWire({e3, e8, e7, e11});
+
+	// Right
+	Index wRight = createWire({e1, e10, e5, e9});
+
+	// Faces
+	Index fBottom = builder.addFace(sBottom);
+	Index fTop	  = builder.addFace(sTop);
+	Index fFront  = builder.addFace(sFront);
+	Index fBack	  = builder.addFace(sBack);
+	Index fLeft	  = builder.addFace(sLeft);
+	Index fRight  = builder.addFace(sRight);
+
+	builder.addWireToFace(fBottom, wBottom);
+	builder.addWireToFace(fTop, wTop);
+	builder.addWireToFace(fFront, wFront);
+	builder.addWireToFace(fBack, wBack);
+	builder.addWireToFace(fLeft, wLeft);
+	builder.addWireToFace(fRight, wRight);
+
+	// Finalize
+	return builder.build();
+}
 
 /** @brief Create scene objecs and define colors, radiuses, font sizes and etc */
 void setupScene(Parameters& params)
@@ -74,6 +258,7 @@ void setupScene(Parameters& params)
 	auto& uiStateManager		  = ctx.create<IUIStateManager&>();
 	auto& sceneService			  = ctx.create<ISceneService&>();
 	auto& renderer				  = ctx.create<render::ISceneRenderer&>();
+	auto& resources				  = ctx.create<IResourceManager&>();
 	auto& graphic				  = ctx.create<render::IGraphicsDevice&>();
 	auto& cameraService			  = ctx.create<ICameraService&>();
 	auto& cameraControllerService = ctx.create<ICameraControllerService&>();
@@ -82,179 +267,101 @@ void setupScene(Parameters& params)
 	auto& log					  = ctx.create<ILogManager&>();
 	auto& settings				  = ctx.create<Settings&>();
 
-	settings.showPerformance	  = true;
-
-	constexpr int count			  = 4;
-	constexpr float radius		  = 0.05F;
-	constexpr Color color		  = Color::yellow();
-
-	Camera& camera				  = uiStateManager.getState().cameras[0];
-	camera.position				  = Vec3{7, 7, 7};
+	// camera
+	Camera& camera	= uiStateManager.getState().getActiveCamera();
+	camera.position = Vec3{7, 7, 7};
 	cameraService.lookAt(camera, Vec3{0, 1, 0});
 
-	int pointCount = 0;
-	for (float x = 0; x < 25; x += 1)
-	{
-		for (float y = 0; y < 25; y += 1)
-		{
-			for (float z = 0; z < 25; z += 1)
-			{
-				sceneService.addPoint({.position = Vec3{x / 5, y / 5, z / 5},  //
-									   .color	 = Color::yellow(),
-									   .radius	 = 0.02F});
-				++pointCount;
-			}
-		}
-	}
-	log.log("Point count - {}", pointCount);
+	{  // brep
 
-// #define TEST_OPENGL_MESH
-#ifdef TEST_OPENGL_MESH
+		// Finalize
+		params.brep = createCube();
 
-	const GLchar* vertexShaderSource   = "#version 330 core\n"
-										 "layout (location = 0) in vec3 position;\n"
-										 "layout (location = 1) in vec3 color;\n"
-										 "out vec4 fragColor;\n"
-										 "void main()\n"
-										 "{\n"
-										 "fragColor = vec4(color, 1.0);\n"
-										 "gl_Position = vec4(position, 1.0);\n"
-										 "}\0";
-	const GLchar* fragmentShaderSource = "#version 330 core\n"
-										 "in vec4 fragColor;\n"
-										 "out vec4 color;\n"
-										 "void main()\n"
-										 "{\n"
-										 "color = fragColor;\n"
-										 "}\n\0";
-
-	// clang-format off
-	GLfloat vertices[] = {
-		// coords			// color
-		-0.9F,  0.9F, 0.0F, 1.0F, 0.0F,  0.0F, // top left
-		-0.9F, -0.9F, 0.0F, 0.0F, 1.0F,  0.0F, // bottom left
-		 0.9F,  0.9F, 0.0F, 0.0F, 0.0F,  1.0F  // top right
-	};
-	// clang-format on
-	GLuint VBO;
-	glGenBuffers(1, &VBO);
-
-	GLuint indices[] = {0, 1, 2};
-	GLuint IBO;
-	glGenBuffers(1, &IBO);
-
-	static GLuint VAO;
-	glGenVertexArrays(1, &VAO);
-	{
-		glBindVertexArray(VAO);
-
-		glBindBuffer(GL_ARRAY_BUFFER, VBO);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, IBO);
-		glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-		glVertexAttribPointer(0,					// location in shader
-							  3,					// component count, 3 is for vector xyz
-							  GL_FLOAT,				// type
-							  GL_FALSE,				// to normalize or not, int to [0, 1], float to [-1, 1]
-							  6 * sizeof(GLfloat),	// step between vertex
-							  (GLvoid*)0);			// offset in bytes
-		glEnableVertexAttribArray(0);
-
-		glVertexAttribPointer(1,								// location in shader
-							  3,								// component count, 3 is for vector xyz
-							  GL_FLOAT,							// type
-							  GL_FALSE,							// to normalize or not, int to [0, 1], float to [-1, 1]
-							  6 * sizeof(GLfloat),				// step between vertex
-							  (GLvoid*)(3 * sizeof(GLfloat)));	// offset in bytes
-		glEnableVertexAttribArray(1);
-
-		glBindVertexArray(0);
+		// Triangulation
+		params.geometry = toIndexedGeometry(params.brep);
 	}
 
-	glBindBuffer(GL_ARRAY_BUFFER, 0);
-	glBindVertexArray(0);
+	Mesh mesh	 = GenerateRaylibMesh(params.geometry);
+	params.model = LoadModelFromMesh(mesh);
 
-	GLuint vertexShader;
-	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-	glCompileShader(vertexShader);
+	resources.loadShaderAsync({.vertex = "shaders/glsl330/normals.vs", .fragment = "shaders/glsl330/normals.fs"},
+							  [&](Shader& shader)
+							  {
+								  int baseColorLoc = GetShaderLocation(shader, "baseColor");
 
-	GLuint fragmentShader;
-	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-	glCompileShader(fragmentShader);
+								  float color[]	   = {0.2F, 0.65F, 0.9F, 1.0F};
 
-	static GLuint shaderProgram;
-	shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram, vertexShader);
-	glAttachShader(shaderProgram, fragmentShader);
-	glLinkProgram(shaderProgram);
+								  SetShaderValue(shader, baseColorLoc, color, SHADER_UNIFORM_VEC4);
 
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
+								  params.model.materials[0].shader = shader;
+								  params.loaded					   = true;
+							  });
 
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(GLfloat), (GLvoid*)0);
-	glEnableVertexAttribArray(0);
-
-	input.onPress(InputKey::MouseRight, [&] {});
-
-	renderer.onRender(
-		[&]
-		{
-			glUseProgram(shaderProgram);
-			glBindVertexArray(VAO);
-			glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, 0);
-			glBindVertexArray(0);
-		});
-
-#else
-
-	static int animCount = 1;
-	// 1.
-	/*
-	params.model	  = LoadModel("resources/robot.glb");
-	params.animations = LoadModelAnimations("resources/robot.glb", &animCount);
-	*/
-
-	// 2.
-
-	static int animFrame = 0;
-	static int animIndex = 0;
-	input.onPress(InputKey::MouseRight,
-				  [&]()
-				  {
-					  /*params.model		= LoadModel("resources/robot.glb");
-					  params.animations = LoadModelAnimations("resources/robot.glb", &animCount);*/
-				  });
-
+	// render
 	renderer.onRender(
 		[&]
 		{
 			if (params.loaded)
 			{
-				log.frameLog("Mesh loaded. animCount = {}", animCount);
-				/*
-				animFrame = (animFrame + 1) % params.animations[animIndex].frameCount;
-				UpdateModelAnimation(params.model, params.animations[animIndex], animFrame);
-				*/
-				DrawModel(params.model, convert(Vec3::Zero()), /*scale*/ 1.0F, ::WHITE);
+				for (const brep::Face& face : params.brep.faces())
+				{
+					const brep::Plane& plane	= params.brep.planes()[face.surface];
+					const Vec3 normal			= plane.normal.normalized();
+					Vec3 faceCenter				= Vec3::Zero();
+					brep::Index facePointCount	= 0;
+
+					const brep::Index faceIndex = static_cast<brep::Index>(&face - params.brep.faces().data());
+					for (brep::Index wire : params.brep.faceWires(faceIndex))
+					{
+						for (const brep::OrientedEdge& edge : params.brep.wireEdges(wire))
+						{
+							const brep::Edge& brepEdge = params.brep.edge(edge.index());
+							faceCenter += params.brep.points()[params.brep.vertex(brepEdge.vertex0).point].position;
+							faceCenter += params.brep.points()[params.brep.vertex(brepEdge.vertex1).point].position;
+							facePointCount += 2;
+						}
+					}
+
+					if (facePointCount > 0) faceCenter /= static_cast<float>(facePointCount);
+
+					graphic.drawArrow(faceCenter,
+									  faceCenter + normal * 0.35F,
+									  settings.lineThickness,
+									  Color::yellow(),
+									  settings.gizmoArrowSize);
+
+					for (brep::Index wire : params.brep.faceWires(faceIndex))
+					{
+						for (const brep::OrientedEdge& edge : params.brep.wireEdges(wire))
+						{
+							const brep::Edge& e		  = params.brep.edge(edge.index());
+
+							const brep::Point& point0 = params.brep.points()[params.brep.vertex(e.vertex0).point];
+							const brep::Point& point1 = params.brep.points()[params.brep.vertex(e.vertex1).point];
+
+							const Vec3& start		  = edge.reversed() ? point1.position : point0.position;
+							const Vec3& end			  = edge.reversed() ? point0.position : point1.position;
+
+							graphic.drawArrow(start, end, settings.lineThickness, Color::cyan(), settings.gizmoArrowSize);
+						}
+					}
+				}
+
+				log.frameLog("params.model.meshCount {}", params.model.meshCount);
+				DrawModel(params.model, Vector3{0, 0, 0}, 1.0F, ::GREEN);
 			}
 		});
-
-#endif	// TEST_OPENGL_MESH
 
 	// NOLINTEND(*-magic-numbers)
 }
 
 void setupPlaybackAnimation() {}
 
-void updateScene(const Parameters& params, const Entities& entities) {}
+void updateScene(const Parameters& params) {}
 
-void setupInteractionLogic(Parameters& params, const Entities& entities) {}
+void setupInteractionLogic(Parameters& params) {}
 
-void setupUI(Parameters& params, const Entities& entities) {}
+void setupUI(Parameters& params) {}
 
 Application& getApp()
 {
@@ -265,15 +372,14 @@ Application& getApp()
 
 void init()
 {
-	static Entities entities;
 	static Parameters params;
 
 	setupScene(params);
-	setupInteractionLogic(params, entities);
-	setupUI(params, entities);
+	setupInteractionLogic(params);
+	setupUI(params);
 	setupPlaybackAnimation();
 
-	updateScene(params, entities);
+	updateScene(params);
 }
 
 void drawNextFrame()
