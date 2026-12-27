@@ -7,8 +7,11 @@ add_subdirectory ("trackball")
 if(NOT EMSCRIPTEN)
 
 add_subdirectory ("quaternion")
-add_subdirectory ("meshes")
 add_subdirectory ("boids")
 add_subdirectory ("triangulation")
 
+endif()
+
+if (GSAND_BUILD_BREP_SAMPLES)
+    add_subdirectory ("meshes")
 endif()

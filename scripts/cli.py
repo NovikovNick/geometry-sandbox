@@ -14,13 +14,19 @@ from concat import add_concat_arguments, concat
 
 
 def configure(args):
+    build_brep_samples = getattr(args, "brep", False)
+
     if args.preset.startswith("wasm"):
         setup_emscripten()
 
     command = [
         "cmake",
         "--preset", args.preset,
+        f"-DGSAND_BUILD_BREP_SAMPLES={'ON' if build_brep_samples else 'OFF'}",
     ]
+    if build_brep_samples:
+        run(["git", "submodule", "update", "--init", "--recursive", "external/OCCT"])
+
     if getattr(args, "clang_tidy", False):
         command.append("-DGSAND_USE_CLANG_TIDY=ON")
 
@@ -137,13 +143,15 @@ def main():
                                 help="Configure the project using a CMake preset.",
                                 description=("For WASM presets, Emscripten SDK is initialized automatically."))
     add_common_arguments(p)
+    p.add_argument("--brep", action="store_true", help="Build BRep samples using OCCT.")
     p.set_defaults(func=lambda args: execute_step("configure", args))
 
     # Build
     p = subparsers.add_parser("build", 
                                 help="Build the project using a CMake preset.",
-                                description=("For WASM presets, Emscripten SDK is initialized automatically."))
+                                description=("For WASM presets, Emscripten SDK is initialized automatically. Use --brep to build BRep samples using OCCT."))
     add_common_arguments(p)
+    p.add_argument("--brep", action="store_true", help="Build BRep samples using OCCT.")
     p.set_defaults(func=lambda args: execute_step("build", args))
 
     # Code style
